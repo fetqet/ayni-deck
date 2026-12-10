@@ -199,7 +199,7 @@
       <button onclick="resetDeck()" class="text-xs text-stone-500 hover:text-rose-400 underline">Reset Deck</button>
     </div>
 
-    <!-- Portrait Card Binder Grid (2 cols on mobile, 3 on tablet, 4 on desktop) -->
+    <!-- Portrait Card Binder Grid -->
     <div id="cards-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
       <!-- Populated by JS -->
     </div>
@@ -291,7 +291,7 @@
           <p id="modal-desc" class="text-xs text-stone-200 leading-relaxed mt-2"></p>
         </div>
 
-       <!-- Bottom Row: Somatic Practice on Left + Compact Corner Trade QR on Right -->
+        <!-- Bottom Row: Symmetrical Somatic Practice on Left + Compact Corner Trade QR on Right -->
         <div class="pt-2.5 border-t border-white/10 flex items-stretch justify-between gap-3">
           <div class="bg-stone-950/85 border border-stone-700/70 rounded-xl p-3 flex-1 flex flex-col justify-center">
             <p class="text-[10px] uppercase tracking-wider text-amber-300/90 font-bold mb-1">Somatic Practice</p>
@@ -313,33 +313,175 @@
   <script>
     const HOST_PASSCODE = 'ayni2026';
 
-    const ANIMAL_SVGS = {
-      south: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full text-emerald-300">
-        <path d="M18 78 C32 78, 34 62, 50 62 C68 62, 70 46, 50 44 C32 42, 34 26, 54 26 L64 26" />
-        <path d="M18 78 L11 75" stroke-width="2.5" />
-        <path d="M62 21 L75 26 L62 31 L59 26 Z" fill="currentColor" />
-        <path d="M75 26 L84 26 M84 26 L89 22 M84 26 L89 30" stroke-width="2" />
-        <path d="M16 85 Q50 81 84 85" stroke-opacity="0.4" stroke-width="2" />
+    // 20 Distinct Archetype SVG Illustrations
+    const CARD_SVGS = {
+      // SOUTH · SERPENT (5 Unique Forms)
+      s1: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full text-emerald-300">
+        <!-- Shedding the Past: Serpent emerging from a translucent shed skin -->
+        <path d="M16 74 C26 74, 28 60, 42 60 C56 60, 58 46, 42 44" stroke-dasharray="4 4" stroke-opacity="0.45" />
+        <path d="M28 78 C40 78, 42 62, 56 62 C72 62, 74 44, 56 42 C40 40, 42 25, 60 25 L68 25" />
+        <path d="M67 20 L79 25 L67 30 L64 25 Z" fill="currentColor" />
+        <path d="M79 25 L87 22 M79 25 L87 28" stroke-width="2" />
       </svg>`,
-      west: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full text-amber-300">
+      s2: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full text-emerald-300">
+        <!-- Grounded Presence: Serpent coiled around a solid earth stone -->
+        <path d="M26 78 Q26 52 50 52 Q74 52 74 78 Z" fill="currentColor" fill-opacity="0.15" />
+        <path d="M20 74 Q50 66 80 74" stroke-width="3.5" />
+        <path d="M28 60 Q50 52 72 60" stroke-width="3.5" />
+        <path d="M44 52 C44 38, 52 30, 62 30" />
+        <path d="M61 25 L73 30 L61 35 L58 30 Z" fill="currentColor" />
+        <path d="M73 30 L81 28 M73 30 L81 33" stroke-width="2" />
+      </svg>`,
+      s3: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full text-emerald-300">
+        <!-- Somatic Listening: Serpent rising through concentric breath/sensory waves -->
+        <circle cx="50" cy="50" r="34" stroke-opacity="0.25" stroke-width="2" />
+        <circle cx="50" cy="50" r="22" stroke-opacity="0.4" stroke-width="2" />
+        <path d="M34 80 C34 65, 62 65, 62 50 C62 36, 42 36, 46 24" stroke-width="3.5" />
+        <path d="M42 22 L48 12 L53 23 L47 25 Z" fill="currentColor" />
+        <path d="M48 12 L45 6 M48 12 L52 6" stroke-width="2" />
+      </svg>`,
+      s4: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full text-emerald-300">
+        <!-- Non-Judgment: Symmetrical serpent poised above a calm still reflection line -->
+        <path d="M16 64 L84 64" stroke-opacity="0.5" stroke-width="2.5" />
+        <path d="M26 73 L74 73" stroke-opacity="0.25" stroke-width="2" />
+        <path d="M30 64 C30 48, 70 48, 70 36 C70 26, 52 24, 50 32" />
+        <path d="M45 30 L50 18 L55 30 L50 33 Z" fill="currentColor" />
+        <circle cx="50" cy="48" r="2.5" fill="currentColor" />
+      </svg>`,
+      s5: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full text-emerald-300">
+        <!-- Earth Rhythm: Serpent forming an infinity / rhythmic wave cycle -->
+        <path d="M26 50 C14 36, 36 24, 50 50 C64 76, 86 64, 74 50 C64 38, 54 44, 50 50 C46 56, 36 62, 26 50 Z" />
+        <path d="M68 41 L79 44 L72 52 L67 47 Z" fill="currentColor" />
+        <path d="M79 44 L86 41 M79 44 L85 48" stroke-width="2" />
+        <path d="M22 80 Q36 74 50 80 T78 80" stroke-opacity="0.45" stroke-width="2.2" />
+      </svg>`,
+
+      // WEST · PUMA (5 Unique Forms)
+      w1: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full text-amber-300">
+        <!-- Calm Courage: Front-facing regal puma emblem -->
         <path d="M26 36 L20 20 L36 28 Q50 23 64 28 L80 20 L74 36 Q82 52 72 68 Q60 80 50 82 Q40 80 28 68 Q18 52 26 36 Z" />
         <path d="M36 46 L43 48 M64 46 L57 48" stroke-width="3.5" />
         <path d="M45 58 L50 63 L55 58 Z" fill="currentColor" />
         <path d="M50 63 L50 70 M41 72 Q50 67 59 72" />
       </svg>`,
-      north: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full text-sky-300">
-        <path d="M52 46 Q30 22 14 28 Q26 44 46 52" />
-        <path d="M56 44 Q42 16 28 16 Q36 34 50 48" stroke-opacity="0.7" />
-        <path d="M46 52 Q54 66 44 82 Q60 72 64 54 Q70 46 66 38 Q58 36 52 46 Z" />
-        <path d="M66 41 L88 35" stroke-width="2.8" />
-        <circle cx="61" cy="42" r="2" fill="currentColor" />
+      w2: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full text-amber-300">
+        <!-- Sacred Stillness: Puma resting in profile beneath a quiet crescent moon -->
+        <path d="M72 18 A12 12 0 1 0 84 30 A9 9 0 1 1 72 18 Z" fill="currentColor" fill-opacity="0.3" />
+        <path d="M22 72 L76 72" stroke-width="3.5" />
+        <path d="M24 72 Q26 52 44 52 L58 52 L62 42 L68 48 L74 44 L72 56 Q76 64 70 72" />
+        <path d="M24 72 Q14 68 16 58" />
       </svg>`,
-      east: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full text-rose-300">
-        <path d="M50 38 C36 24, 16 26, 10 38 C22 42, 34 46, 44 54" />
-        <path d="M50 38 C64 24, 84 26, 90 38 C78 42, 66 46, 56 54" />
-        <path d="M44 54 L50 78 L56 54" />
-        <path d="M46 34 Q50 24 54 34 L50 42 Z" fill="currentColor" />
-        <path d="M18 46 Q30 48 40 56 M82 46 Q70 48 60 56" stroke-opacity="0.6" />
+      w3: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full text-amber-300">
+        <!-- Heart Integrity: Puma silhouette framing a glowing heart center -->
+        <path d="M26 34 L21 18 L37 26 Q50 21 63 26 L79 18 L74 34 Q82 50 72 66 Q60 78 50 80 Q40 78 28 66 Q18 50 26 34 Z" stroke-opacity="0.65" />
+        <path d="M50 64 C50 64 35 53 35 44 C35 39 39 36 43 36 C46 36 49 38 50 41 C51 38 54 36 57 36 C61 36 65 39 65 44 C65 53 50 64 50 64 Z" fill="currentColor" fill-opacity="0.35" />
+      </svg>`,
+      w4: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full text-amber-300">
+        <!-- Beyond Fear: Striding puma stepping forward over mountain ridges -->
+        <path d="M14 78 L34 62 L52 74 L70 58 L86 78" stroke-opacity="0.35" stroke-width="2.5" />
+        <path d="M22 54 Q38 44 58 46 L68 38 L72 44 L78 42 L75 52 L66 56 L68 68 M56 54 L52 68 M34 54 L30 68 M26 54 L20 66" />
+        <path d="M22 54 Q12 48 14 38" />
+      </svg>`,
+      w5: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full text-amber-300">
+        <!-- Boundary Clarity: Puma emblem centered inside a sacred protective circle -->
+        <circle cx="50" cy="50" r="37" stroke-width="2.5" stroke-dasharray="6 4" />
+        <circle cx="50" cy="50" r="31" stroke-opacity="0.4" stroke-width="1.8" />
+        <path d="M33 40 L29 28 L40 34 Q50 30 60 34 L71 28 L67 40 Q73 51 66 62 Q57 70 50 72 Q43 70 34 62 Q27 51 33 40 Z" />
+        <path d="M46 54 L50 58 L54 54 Z" fill="currentColor" />
+      </svg>`,
+
+      // NORTH · HUMMINGBIRD (5 Unique Forms)
+      n1: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full text-sky-300">
+        <!-- Nectar of Joy: Hummingbird sipping from a blooming nectar flower -->
+        <path d="M46 48 Q26 26 12 32 Q24 46 42 52" />
+        <path d="M42 52 Q48 66 38 80 Q54 70 58 54 Q64 46 60 38 Q52 38 46 48 Z" />
+        <path d="M60 41 L76 37" stroke-width="2.6" />
+        <path d="M78 36 Q84 26 90 34 Q84 40 78 36 Z" fill="currentColor" fill-opacity="0.35" />
+        <path d="M78 38 Q86 42 84 50 Q76 46 78 38 Z" fill="currentColor" fill-opacity="0.35" />
+        <path d="M82 46 L82 78" stroke-opacity="0.45" stroke-width="2.2" />
+      </svg>`,
+      n2: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full text-sky-300">
+        <!-- Epic Resilience: Hummingbird soaring diagonally across sweeping wind currents -->
+        <path d="M14 74 Q42 68 78 76" stroke-opacity="0.35" stroke-width="2.2" />
+        <path d="M18 62 Q46 56 84 64" stroke-opacity="0.5" stroke-width="2.2" />
+        <path d="M52 44 Q32 20 16 26 Q28 42 46 50" />
+        <path d="M56 42 Q42 14 28 14 Q36 32 50 46" stroke-opacity="0.7" />
+        <path d="M46 50 Q54 64 44 80 Q60 70 64 52 Q70 44 66 36 Q58 34 52 44 Z" />
+        <path d="M66 39 L88 33" stroke-width="2.8" />
+      </svg>`,
+      n3: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full text-sky-300">
+        <!-- Lightness of Being: Ascending hummingbird surrounded by sparkling light motes -->
+        <path d="M46 48 Q26 36 16 44 Q28 54 44 56" />
+        <path d="M54 48 Q74 36 84 44 Q72 54 56 56" />
+        <path d="M44 56 L50 78 L56 56 Q56 42 50 38 Q44 42 44 56 Z" />
+        <path d="M50 38 L50 20" stroke-width="2.8" />
+        <circle cx="28" cy="24" r="2.2" fill="currentColor" />
+        <circle cx="72" cy="24" r="2.2" fill="currentColor" />
+        <circle cx="22" cy="64" r="1.8" fill="currentColor" />
+        <circle cx="78" cy="64" r="1.8" fill="currentColor" />
+      </svg>`,
+      n4: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full text-sky-300">
+        <!-- Lineage & Mentorship: Two hummingbirds facing each other in dialogue -->
+        <path d="M32 48 Q18 32 10 38 Q18 48 30 52" />
+        <path d="M30 52 Q34 64 26 74 Q38 66 40 54 Q44 48 40 42 Q34 42 32 48 Z" />
+        <path d="M40 44 L48 42" stroke-width="2.5" />
+        <path d="M68 48 Q82 32 90 38 Q82 48 70 52" />
+        <path d="M70 52 Q66 64 74 74 Q62 66 60 54 Q56 48 60 42 Q66 42 68 48 Z" />
+        <path d="M60 44 L52 42" stroke-width="2.5" />
+        <circle cx="50" cy="30" r="3" fill="currentColor" fill-opacity="0.6" />
+      </svg>`,
+      n5: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full text-sky-300">
+        <!-- Hovering Presence: Hummingbird suspended in total stillness inside a focus ring -->
+        <circle cx="50" cy="50" r="36" stroke-opacity="0.35" stroke-width="2.2" />
+        <path d="M50 14 L50 20 M50 80 L50 86 M14 50 L20 50 M80 50 L86 50" stroke-opacity="0.5" stroke-width="2.2" />
+        <path d="M50 46 Q34 28 22 34 Q32 46 46 52" />
+        <path d="M46 52 Q52 64 44 76 Q56 68 60 52 Q65 46 62 40 Q55 38 50 46 Z" />
+        <path d="M62 42 L78 38" stroke-width="2.6" />
+      </svg>`,
+
+      // EAST · CONDOR (5 Unique Forms)
+      e1: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full text-rose-300">
+        <!-- High-Altitude Vision: Wide-winged condor soaring over distant peaks -->
+        <path d="M50 34 C36 20, 16 22, 10 34 C22 38, 34 42, 44 50" />
+        <path d="M50 34 C64 20, 84 22, 90 34 C78 38, 66 42, 56 50" />
+        <path d="M44 50 L50 70 L56 50" />
+        <path d="M46 30 Q50 20 54 30 L50 38 Z" fill="currentColor" />
+        <path d="M16 82 L36 64 L50 76 L66 62 L84 82" stroke-opacity="0.4" stroke-width="2.4" />
+      </svg>`,
+      e2: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full text-rose-300">
+        <!-- Inner Freedom: Condor riding ascending thermal spirals -->
+        <path d="M50 30 C38 18, 20 20, 14 30 C24 34, 34 38, 44 44" />
+        <path d="M50 30 C62 18, 80 20, 86 30 C76 34, 66 38, 56 44" />
+        <path d="M44 44 L50 62 L56 44" />
+        <path d="M47 26 Q50 18 53 26 L50 33 Z" fill="currentColor" />
+        <path d="M30 78 Q50 68 70 78 M36 68 Q50 60 64 68" stroke-opacity="0.5" stroke-width="2.4" />
+      </svg>`,
+      e3: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full text-rose-300">
+        <!-- Systems Perspective: Condor framed within an interconnected web/compass -->
+        <circle cx="50" cy="50" r="36" stroke-opacity="0.35" stroke-width="2.2" />
+        <path d="M50 14 L50 86 M14 50 L86 50" stroke-opacity="0.2" stroke-width="1.8" />
+        <path d="M50 42 C38 30, 22 32, 18 42 C28 45, 38 48, 45 54" />
+        <path d="M50 42 C62 30, 78 32, 82 42 C72 45, 62 48, 55 54" />
+        <path d="M45 54 L50 72 L55 54" />
+        <path d="M47 38 Q50 30 53 38 L50 45 Z" fill="currentColor" />
+      </svg>`,
+      e4: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full text-rose-300">
+        <!-- Clear Horizon: Condor rising before a radiant dawn sun -->
+        <path d="M22 66 A28 28 0 0 1 78 66" fill="currentColor" fill-opacity="0.2" />
+        <path d="M12 66 L88 66" stroke-opacity="0.55" stroke-width="2.5" />
+        <path d="M50 38 C38 26, 20 28, 15 38 C25 41, 35 44, 44 51" />
+        <path d="M50 38 C62 26, 80 28, 85 38 C75 41, 65 44, 56 51" />
+        <path d="M44 51 L50 66 L56 51" />
+        <path d="M47 34 Q50 26 53 34 L50 41 Z" fill="currentColor" />
+      </svg>`,
+      e5: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full text-rose-300">
+        <!-- Wing-to-Wing Support: Two condors soaring together in formation -->
+        <path d="M36 36 C26 26, 14 28, 10 36 C18 39, 26 41, 32 47" />
+        <path d="M36 36 C46 26, 58 28, 62 36 C54 39, 46 41, 40 47" />
+        <path d="M32 47 L36 60 L40 47" />
+        <path d="M66 54 C58 46, 48 48, 44 54 C51 56, 58 58, 63 63" />
+        <path d="M66 54 C74 46, 84 48, 88 54 C81 56, 74 58, 69 63" />
+        <path d="M63 63 L66 74 L69 63" />
       </svg>`
     };
 
@@ -689,19 +831,19 @@
                 <span class="text-[9px] font-mono text-stone-400">${card.num}</span>
               </div>
 
-              <!-- Portrait Card Art Window -->
+              <!-- Unique Portrait Card Art Window -->
               <div class="art-window ${dir.artBg} flex-1 my-2 flex items-center justify-center">
-                <div class="w-14 h-14 sm:w-16 sm:h-16 drop-shadow-[0_0_12px_rgba(255,255,255,0.4)]">
-                  ${ANIMAL_SVGS[card.dir]}
+                <div class="w-16 h-16 sm:w-20 sm:h-20 drop-shadow-[0_0_12px_rgba(255,255,255,0.4)]">
+                  ${CARD_SVGS[card.id]}
                 </div>
               </div>
 
               <div>
                 <h3 class="font-mythic text-xs sm:text-sm font-extrabold text-stone-100 tracking-wide leading-snug line-clamp-1">${card.title}</h3>
                 <p class="text-[10px] text-amber-300/90 font-medium line-clamp-1 mt-0.5">${card.quechua}</p>
-                <div class="pt-1.5 mt-1.5 border-t border-white/10 flex items-center justify-between text-[9px]">
-                  <span class="text-amber-300/90 font-bold">✦ HOLO</span>
-                  <span class="text-stone-200 font-semibold">QR →</span>
+                <div class="pt-1.5 mt-1.5 border-t border-white/10 flex items-center justify-between text-[10px] text-amber-300/85">
+                  <span>✦</span>
+                  <span>✦</span>
                 </div>
               </div>
             </div>
@@ -785,7 +927,7 @@
 
       const artBox = document.getElementById('modal-art-box');
       artBox.className = `art-window ${dir.artBg} h-28 sm:h-32 flex items-center justify-center relative`;
-      document.getElementById('modal-svg-art').innerHTML = ANIMAL_SVGS[card.dir];
+      document.getElementById('modal-svg-art').innerHTML = CARD_SVGS[card.id];
       document.getElementById('modal-element-label').textContent = dir.element;
 
       document.getElementById('modal-title').textContent = card.title;
