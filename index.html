@@ -311,10 +311,16 @@
 
     const ANIMAL_SVGS = {
       south: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full text-emerald-300">
-        <path d="M25 75 C15 60, 35 45, 55 50 C75 55, 85 38, 70 25 C58 15, 42 22, 48 34 C53 43, 66 36, 62 28" />
-        <circle cx="63" cy="27" r="2.5" fill="currentColor" />
-        <path d="M68 23 L76 19 M68 26 L77 25" stroke-width="2" />
-        <path d="M20 82 Q50 72 80 82" stroke-opacity="0.45" stroke-width="2" />
+        <!-- Winding S-curve serpent body -->
+        <path d="M18 78 C32 78, 34 62, 50 62 C68 62, 70 46, 50 44 C32 42, 34 26, 54 26 L64 26" />
+        <!-- Tapered tail tip -->
+        <path d="M18 78 L11 75" stroke-width="2.5" />
+        <!-- Distinct diamond serpent head -->
+        <path d="M62 21 L75 26 L62 31 L59 26 Z" fill="currentColor" />
+        <!-- Forked tongue -->
+        <path d="M75 26 L84 26 M84 26 L89 22 M84 26 L89 30" stroke-width="2" />
+        <!-- Subtle earth ground line -->
+        <path d="M16 85 Q50 81 84 85" stroke-opacity="0.4" stroke-width="2" />
       </svg>`,
       west: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full text-amber-300">
         <path d="M26 36 L20 20 L36 28 Q50 23 64 28 L80 20 L74 36 Q82 52 72 68 Q60 80 50 82 Q40 80 28 68 Q18 52 26 36 Z" />
