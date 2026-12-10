@@ -3,1169 +3,563 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AYNI — Four Directions Card Deck</title>
-  <!-- Tailwind CSS -->
+  <title>Ayni: Four Directions Card Deck</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Cinzel (Display Serif) & Plus Jakarta Sans (Clean Body) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <!-- QRious Lightweight QR Code Generator -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            display: ['Cinzel', 'serif'],
-            sans: ['Plus Jakarta Sans', 'sans-serif'],
-          },
-          colors: {
-            obsidian: '#121316',
-            basalt: '#1B1D23',
-            parchment: '#F5EFE6',
-            gold: '#D4AF37',
-            terracotta: '#C85A32',
-            emeraldDeep: '#1E6B52',
-            indigoNight: '#28254A',
-            turquoiseSacred: '#1D8A99',
-            sapphireSky: '#235789',
-          }
-        }
-      }
-    };
-  </script>
-
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     body {
-      background-color: #121316;
-      color: #F5EFE6;
       font-family: 'Plus Jakarta Sans', sans-serif;
-      -webkit-tap-highlight-color: transparent;
+      background-color: #161412;
+      color: #f4efe6;
     }
-
-    .font-display {
+    .font-mythic {
       font-family: 'Cinzel', serif;
     }
-
-    /* Subtle tactile holographic card sheen */
     .holo-card {
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+      background: linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.01) 50%, rgba(255,255,255,0.06) 100%);
+      box-shadow: 0 10px 30px -10px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.15);
     }
-    .holo-card::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        125deg,
-        rgba(255, 255, 255, 0) 20%,
-        rgba(255, 244, 214, 0.16) 45%,
-        rgba(212, 175, 55, 0.22) 50%,
-        rgba(255, 255, 255, 0) 75%
-      );
-      transform: translateX(-120%);
-      transition: transform 0.65s ease;
-      pointer-events: none;
-    }
-    .holo-card:hover::after,
-    .holo-card:active::after {
-      transform: translateX(120%);
-    }
-
-    /* Interactive 3D tilt container in modal */
-    .tilt-wrapper {
-      perspective: 1000px;
-    }
-    .tilt-card {
-      transform-style: preserve-3d;
-      transition: transform 0.15s ease-out;
-    }
-
-    /* Woven Andean geometric accent stripe */
-    .andean-border {
-      background-image: repeating-linear-gradient(
-        90deg,
-        #C85A32 0px,
-        #C85A32 10px,
-        #D4AF37 10px,
-        #D4AF37 20px,
-        #1D8A99 20px,
-        #1D8A99 30px,
-        #1E6B52 30px,
-        #1E6B52 40px
-      );
-      height: 4px;
-    }
-
-    /* Print Styles for the 4 Wall Station QR Sheets */
     @media print {
       body {
-        background: #FFFFFF !important;
-        color: #111111 !important;
+        background: white !important;
+        color: black !important;
       }
       .no-print {
         display: none !important;
       }
-      .print-only-grid {
+      .print-grid {
         display: grid !important;
-        grid-template-columns: repeat(2, 1fr) !important;
+        grid-template-columns: 1fr 1fr !important;
         gap: 20px !important;
-        padding: 10px !important;
       }
-      .wall-qr-card {
+      .print-card {
         border: 2px solid #222 !important;
-        background: #FFFFFF !important;
-        color: #111111 !important;
-        break-inside: avoid;
-        box-shadow: none !important;
-      }
-      .wall-qr-card h3,
-      .wall-qr-card p {
-        color: #111111 !important;
+        background: white !important;
+        color: black !important;
+        page-break-inside: avoid;
       }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-amber-500/30 selection:text-amber-200">
-
-  <!-- Top Decorative Andean Strip -->
-  <div class="andean-border w-full no-print"></div>
+<body class="min-h-screen pb-16">
 
   <!-- Header -->
-  <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-md border-b border-stone-800/90 px-4 py-3 no-print">
+  <header class="no-print sticky top-0 z-30 bg-[#161412]/90 backdrop-blur-md border-b border-stone-800 px-4 py-3">
     <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500/20 to-terracotta/30 border border-amber-500/40 flex items-center justify-center text-amber-300 shadow-inner">
-          <!-- Chakana (Andean Cross) Emblem -->
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M9 2h6v4h4v3h3v6h-3v3h-4v4H9v-4H5v-3H2V9h3V6h4V2zm3 7a3 3 0 100 6 3 3 0 000-6z"/>
-          </svg>
-        </div>
-        <div>
-          <h1 class="font-display text-base sm:text-lg font-bold tracking-wider text-parchment leading-tight">
-            AYNI <span class="text-gold font-normal">|</span> FOUR DIRECTIONS
-          </h1>
-          <p class="text-[11px] text-stone-400 tracking-wide">Reciprocity &amp; Holistic Classroom Deck</p>
-        </div>
+      <div onclick="handleTitleTap()" class="cursor-pointer select-none">
+        <h1 class="font-mythic text-lg sm:text-xl tracking-wider text-amber-300 font-bold">AYNI DECK</h1>
+        <p class="text-xs text-stone-400">Four Directions Somatic Exchange</p>
       </div>
-
-      <!-- Mode Switcher Pills -->
-      <nav class="flex items-center bg-basalt p-1 rounded-xl border border-stone-800">
-        <button id="tab-collection" onclick="switchView('collection')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-amber-500/20 text-amber-300 border border-amber-500/40">
-          My Deck
+      <div class="flex gap-2">
+        <button id="tab-deck" onclick="switchTab('deck')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-600 text-stone-950 transition">
+          My Deck (<span id="deck-count">0</span>/20)
         </button>
-        <button id="tab-facilitator" onclick="switchView('facilitator')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-stone-400 hover:text-parchment">
-          Wall QRs &amp; Host
+        <button id="tab-host" onclick="switchTab('host')" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-800 text-stone-300 hover:bg-stone-700 transition">
+          Wall QRs & Host
         </button>
-      </nav>
+      </div>
     </div>
   </header>
 
-  <!-- Main Content Area -->
-  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-5">
+  <!-- Toast Banner for New / Traded Card -->
+  <div id="toast-banner" class="no-print hidden max-w-4xl mx-auto px-4 mt-4">
+    <div class="bg-emerald-950/90 border border-emerald-500/50 rounded-xl p-4 flex items-center justify-between gap-3 shadow-lg">
+      <div>
+        <p id="toast-title" class="text-xs uppercase tracking-wider text-emerald-300 font-bold">Card Received in Ayni</p>
+        <p id="toast-msg" class="text-sm text-stone-100 mt-0.5"></p>
+      </div>
+      <button onclick="dismissToast()" class="text-xs px-2.5 py-1 rounded bg-emerald-900 text-emerald-200 hover:bg-emerald-800">Close</button>
+    </div>
+  </div>
 
-    <!-- ==================== VIEW 1: MY COLLECTION ==================== -->
-    <section id="view-collection" class="space-y-5 no-print">
+  <!-- Main View: My Deck -->
+  <main id="view-deck" class="max-w-4xl mx-auto px-4 pt-5 space-y-6">
 
-      <!-- Ayni Harmony Tracker Card -->
-      <div class="bg-basalt/90 border border-stone-800 rounded-2xl p-4 shadow-xl">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div>
-            <span class="text-[11px] uppercase tracking-widest text-amber-400/90 font-semibold">Ayni Harmony Tracker</span>
-            <h2 class="font-display text-sm sm:text-base font-bold text-parchment">Gather All 4 Directions in Reciprocity</h2>
-          </div>
-          <div class="flex items-center gap-3 text-xs">
-            <div class="bg-obsidian/80 border border-stone-800 px-3 py-1.5 rounded-xl text-center">
-              <span class="text-stone-400 block text-[10px] uppercase">Cards</span>
-              <span id="stat-total" class="font-bold text-parchment text-sm">0 / 20</span>
-            </div>
-            <div class="bg-obsidian/80 border border-stone-800 px-3 py-1.5 rounded-xl text-center">
-              <span class="text-stone-400 block text-[10px] uppercase">Ayni Trades</span>
-              <span id="stat-trades" class="font-bold text-amber-300 text-sm">0</span>
-            </div>
-          </div>
+    <!-- Ayni Balance Progress -->
+    <section class="bg-stone-900/90 border border-stone-800 rounded-2xl p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <div>
+          <h2 class="font-mythic text-sm uppercase tracking-widest text-stone-300">Ayni Reciprocity Status</h2>
+          <p class="text-xs text-stone-400 mt-0.5">Collect at least 1 archetype from each direction by trading QR codes with peers.</p>
         </div>
-
-        <!-- 4 Directional Status Badges -->
-        <div class="grid grid-cols-4 gap-2" id="harmony-badges">
-          <!-- Populated dynamically by JS -->
-        </div>
-
-        <!-- Ayni Balance Celebration Banner (Hidden until all 4 directions collected) -->
-        <div id="ayni-complete-banner" class="hidden mt-3.5 rounded-xl bg-gradient-to-r from-emerald-950/90 via-amber-950/80 to-teal-950/90 border border-amber-400/50 p-3 flex items-center gap-3 shadow-lg">
-          <div class="w-9 h-9 rounded-full bg-amber-400/20 border border-amber-300/60 flex items-center justify-center shrink-0 text-amber-300">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364-6.364l-1.414 1.414M7.05 16.95l-1.414 1.414m12.728 0l-1.414-1.414M7.05 7.05L5.636 5.636M12 8a4 4 0 100 8 4 4 0 000-8z"/>
-            </svg>
-          </div>
-          <div class="text-xs">
-            <p class="font-display font-bold text-amber-300 tracking-wide">AYNI BALANCE ACHIEVED (4/4 DIRECTIONS)</p>
-            <p class="text-stone-200 mt-0.5">You hold wisdom from South, West, North, and East. Keep sharing your cards with colleagues who still need them!</p>
-          </div>
-        </div>
-
-        <!-- Empty State Helper Prompt -->
-        <div id="empty-deck-tip" class="mt-3.5 rounded-xl bg-obsidian/70 border border-stone-800/90 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <p class="text-xs text-stone-300">
-            <strong class="text-amber-300">Ready to begin?</strong> Scan one of the 4 Direction QR codes on the room walls—or tap below to simulate your first wall draw.
-          </p>
-          <button onclick="switchView('facilitator')" class="shrink-0 px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-semibold transition">
-            Open Wall Simulator →
-          </button>
-        </div>
+        <span id="ayni-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-stone-800 text-stone-400 border border-stone-700">
+          0 / 4 Directions Balanced
+        </span>
       </div>
 
-      <!-- Direction Filter Tabs -->
-      <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar" id="filter-bar">
-        <button onclick="setFilter('ALL')" data-filter="ALL" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-parchment text-obsidian shadow">
-          All (20)
-        </button>
-        <button onclick="setFilter('SOUTH')" data-filter="SOUTH" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-basalt text-stone-300 border border-stone-800 hover:border-emerald-600/50">
-          South · Serpent (5)
-        </button>
-        <button onclick="setFilter('WEST')" data-filter="WEST" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-basalt text-stone-300 border border-stone-800 hover:border-amber-600/50">
-          West · Puma (5)
-        </button>
-        <button onclick="setFilter('NORTH')" data-filter="NORTH" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-basalt text-stone-300 border border-stone-800 hover:border-cyan-600/50">
-          North · Hummingbird (5)
-        </button>
-        <button onclick="setFilter('EAST')" data-filter="EAST" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-basalt text-stone-300 border border-stone-800 hover:border-blue-600/50">
-          East · Condor (5)
-        </button>
-      </div>
-
-      <!-- 20-Card Collectible Grid -->
-      <div id="cards-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
-        <!-- Cards rendered dynamically via JS -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="direction-status-grid">
+        <!-- Populated by JS -->
       </div>
     </section>
 
-    <!-- ==================== VIEW 2: FACILITATOR & WALL QR STATIONS ==================== -->
-    <section id="view-facilitator" class="hidden space-y-6">
-
-      <!-- Simulator Panel (No-Print) -->
-      <div class="bg-basalt border border-stone-800 rounded-2xl p-4 sm:p-5 space-y-4 no-print">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-800 pb-3">
-          <div>
-            <span class="text-[11px] uppercase tracking-widest text-amber-400 font-semibold">Live Workshop Testing</span>
-            <h2 class="font-display text-base sm:text-lg font-bold text-parchment">Simulate Scanning a Wall Station</h2>
-          </div>
-          <button onclick="requestResetCollection()" class="self-start sm:self-auto px-3 py-1.5 rounded-lg bg-red-950/60 hover:bg-red-900/70 text-red-300 border border-red-800/60 text-xs font-semibold transition">
-            Reset My Collection
-          </button>
-        </div>
-
-        <p class="text-xs text-stone-300 leading-relaxed">
-          Tap any direction below to simulate a teacher scanning that wall's QR code with their phone camera. It will draw an unowned aspect card from that direction and save it to your browser.
-        </p>
-
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <button onclick="drawFromDirection('SOUTH', true)" class="p-3 rounded-xl bg-emerald-950/70 hover:bg-emerald-900/80 border border-emerald-600/50 text-left transition group">
-            <span class="text-[10px] uppercase tracking-wider text-emerald-300 font-bold block">South Wall</span>
-            <span class="font-display text-sm font-bold text-parchment group-hover:text-emerald-200">Sachamama</span>
-            <span class="text-[11px] text-stone-400 block mt-0.5">Serpent · Draw Card</span>
-          </button>
-
-          <button onclick="drawFromDirection('WEST', true)" class="p-3 rounded-xl bg-indigo-950/80 hover:bg-indigo-900/80 border border-amber-500/50 text-left transition group">
-            <span class="text-[10px] uppercase tracking-wider text-amber-300 font-bold block">West Wall</span>
-            <span class="font-display text-sm font-bold text-parchment group-hover:text-amber-200">Otorongo</span>
-            <span class="text-[11px] text-stone-400 block mt-0.5">Puma · Draw Card</span>
-          </button>
-
-          <button onclick="drawFromDirection('NORTH', true)" class="p-3 rounded-xl bg-cyan-950/70 hover:bg-cyan-900/80 border border-cyan-500/50 text-left transition group">
-            <span class="text-[10px] uppercase tracking-wider text-cyan-300 font-bold block">North Wall</span>
-            <span class="font-display text-sm font-bold text-parchment group-hover:text-cyan-200">Siwar Q'enti</span>
-            <span class="text-[11px] text-stone-400 block mt-0.5">Hummingbird · Draw</span>
-          </button>
-
-          <button onclick="drawFromDirection('EAST', true)" class="p-3 rounded-xl bg-sky-950/70 hover:bg-sky-900/80 border border-sky-500/50 text-left transition group">
-            <span class="text-[10px] uppercase tracking-wider text-sky-300 font-bold block">East Wall</span>
-            <span class="font-display text-sm font-bold text-parchment group-hover:text-sky-200">Kuntur</span>
-            <span class="text-[11px] text-stone-400 block mt-0.5">Condor · Draw Card</span>
-          </button>
-        </div>
+    <!-- Filter Pills -->
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap gap-1.5" id="filter-bar">
+        <button onclick="setFilter('all')" data-filter="all" class="filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-amber-500 text-stone-950">All (20)</button>
+        <button onclick="setFilter('south')" data-filter="south" class="filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-stone-800 text-stone-300">South · Serpent</button>
+        <button onclick="setFilter('west')" data-filter="west" class="filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-stone-800 text-stone-300">West · Puma</button>
+        <button onclick="setFilter('north')" data-filter="north" class="filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-stone-800 text-stone-300">North · Hummingbird</button>
+        <button onclick="setFilter('east')" data-filter="east" class="filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-stone-800 text-stone-300">East · Condor</button>
       </div>
+      <button onclick="resetDeck()" class="text-xs text-stone-500 hover:text-rose-400 underline">Reset Deck</button>
+    </div>
 
-      <!-- Printable Wall QR Generator -->
-      <div class="bg-basalt border border-stone-800 rounded-2xl p-4 sm:p-5 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
-          <div>
-            <span class="text-[11px] uppercase tracking-widest text-teal-400 font-semibold">Room Setup · 4 Baskets</span>
-            <h2 class="font-display text-base sm:text-lg font-bold text-parchment">Printable Wall Station QR Codes</h2>
-          </div>
-          <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-obsidian font-bold text-xs shadow-lg transition flex items-center gap-2 self-start sm:self-auto">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
-            </svg>
-            Print 4 Wall Stations
-          </button>
-        </div>
-
-        <!-- Editable Base URL Input -->
-        <div class="bg-obsidian/80 border border-stone-800 rounded-xl p-3 space-y-1.5 no-print">
-          <label for="base-url-input" class="block text-[11px] font-semibold text-stone-300">
-            Hosted App URL (Auto-detected; edit if pre-printing before hosting)
-          </label>
-          <div class="flex gap-2">
-            <input id="base-url-input" type="text" oninput="renderWallQRs()" class="flex-1 bg-basalt border border-stone-700 rounded-lg px-3 py-1.5 text-xs text-parchment focus:outline-none focus:border-amber-400" />
-            <button onclick="resetBaseUrl()" class="px-3 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-xs text-stone-300 font-medium">
-              Auto
-            </button>
-          </div>
-          <p id="local-file-warning" class="hidden text-[11px] text-amber-400/90 pt-1">
-            Note: You are currently viewing this file locally. Once uploaded to Netlify Drop, GitHub Pages, or Google Sites, paste that live HTTPS link above before printing so participants' phones can open it.
-          </p>
-        </div>
-
-        <!-- 4 Wall QR Cards Grid -->
-        <div id="wall-qr-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 print-only-grid">
-          <!-- Populated dynamically via JS -->
-        </div>
-      </div>
-
-    </section>
-
+    <!-- Cards Grid -->
+    <div id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <!-- Populated by JS -->
+    </div>
   </main>
 
-  <!-- ==================== MODAL: CARD DETAIL, CELEBRATION & LIVE QR TRADE ==================== -->
-  <div id="card-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm no-print" onclick="closeModalOnBackdrop(event)">
-    <div class="w-full max-w-sm mx-auto space-y-3 animate-fadeIn">
-
-      <!-- Celebration Banner (Shown when drawn from Wall or received via Ayni Trade) -->
-      <div id="modal-event-banner" class="hidden rounded-2xl px-4 py-2.5 text-center border shadow-lg">
-        <p id="modal-event-title" class="font-display text-xs sm:text-sm font-bold tracking-wider uppercase"></p>
-        <p id="modal-event-sub" class="text-[11px] opacity-90 mt-0.5"></p>
+  <!-- Host View: Wall Station QRs -->
+  <main id="view-host" class="hidden max-w-4xl mx-auto px-4 pt-6 space-y-6">
+    <div class="no-print bg-stone-900 border border-stone-800 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h2 class="font-mythic text-base text-amber-300 font-bold">Four Wall Stations (Facilitator Setup)</h2>
+        <p class="text-xs text-stone-400 mt-1">
+          Place one printed sheet beside each of the 4 wall baskets. Scanning a wall QR draws 1 random card from that direction.
+        </p>
       </div>
-
-      <!-- Interactive Tilt Card Container -->
-      <div class="tilt-wrapper" id="tilt-wrapper">
-        <div id="modal-card-surface" class="tilt-card rounded-3xl p-5 border-2 shadow-2xl relative overflow-hidden">
-          <!-- Card Header: Direction & ID -->
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <span id="modal-direction-pill" class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest border"></span>
-            <span id="modal-card-id" class="font-display text-xs font-bold opacity-80"></span>
-          </div>
-
-          <!-- Animal Emblem & Quechua Title -->
-          <div class="flex items-center gap-3.5 my-2">
-            <div id="modal-animal-icon" class="w-16 h-16 rounded-2xl flex items-center justify-center shrink-0 border shadow-inner"></div>
-            <div>
-              <p id="modal-quechua" class="text-xs font-semibold uppercase tracking-widest opacity-85"></p>
-              <h3 id="modal-aspect-title" class="font-display text-xl font-bold leading-snug text-white"></h3>
-              <p id="modal-animal-label" class="text-xs opacity-80 mt-0.5"></p>
-            </div>
-          </div>
-
-          <!-- Classroom / Somatic Reflection Prompt -->
-          <div class="mt-3.5 p-3 rounded-2xl bg-black/30 border border-white/10">
-            <span class="text-[10px] uppercase tracking-widest font-bold opacity-75 block mb-1">Classroom &amp; Somatic Anchor</span>
-            <p id="modal-prompt" class="text-xs sm:text-sm leading-relaxed text-parchment"></p>
-          </div>
-
-          <!-- Live Peer-to-Peer Ayni QR Code -->
-          <div class="mt-4 pt-3.5 border-t border-white/15 flex items-center gap-3.5">
-            <div class="bg-white p-2 rounded-xl shrink-0 shadow-md">
-              <canvas id="modal-trade-qr" class="block"></canvas>
-            </div>
-            <div class="text-xs space-y-1">
-              <p class="font-display font-bold text-amber-200 tracking-wide">SHARE IN AYNI</p>
-              <p class="text-[11px] leading-snug text-stone-200">
-                Have a colleague scan this QR with their phone camera to receive this card—then scan theirs in return!
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Modal Action Buttons -->
-      <div class="flex items-center gap-2">
-        <button onclick="copyTradeLink()" class="flex-1 py-2.5 px-3 rounded-xl bg-basalt hover:bg-stone-800 border border-stone-700 text-xs font-semibold text-parchment transition flex items-center justify-center gap-1.5">
-          <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
-          </svg>
-          Copy Trade Link
+      <div class="flex flex-wrap gap-2 shrink-0">
+        <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs font-bold transition">
+          Print 4 Wall Stations
         </button>
-        <button onclick="closeCardModal()" class="py-2.5 px-5 rounded-xl bg-amber-500 hover:bg-amber-400 text-obsidian font-bold text-xs shadow-lg transition">
-          Done
+        <button onclick="exitHostMode()" class="px-3 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs font-semibold transition">
+          Hide Host Tab
         </button>
       </div>
     </div>
-  </div>
 
-  <!-- ==================== CUSTOM CONFIRMATION DIALOG (No alert/confirm) ==================== -->
-  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm no-print">
-    <div class="bg-basalt border border-stone-700 rounded-2xl max-w-xs w-full p-5 space-y-4 shadow-2xl">
-      <h3 class="font-display text-base font-bold text-parchment">Reset Collection?</h3>
-      <p class="text-xs text-stone-300 leading-relaxed">
-        This will clear all unlocked cards and Ayni trade counts stored on this device so you can start fresh.
-      </p>
-      <div class="flex justify-end gap-2">
-        <button onclick="closeConfirmModal()" class="px-3.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-xs font-semibold text-stone-200">
-          Cancel
-        </button>
-        <button onclick="confirmResetCollection()" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-bold text-white">
-          Yes, Reset
-        </button>
+    <div class="print-grid grid grid-cols-1 sm:grid-cols-2 gap-5" id="wall-stations-grid">
+      <!-- Populated by JS -->
+    </div>
+  </main>
+
+  <!-- Modal: Card Detail & Peer Trade QR -->
+  <div id="card-modal" class="no-print hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModal(event)">
+    <div class="bg-stone-900 border border-stone-700 rounded-3xl max-w-md w-full p-6 relative shadow-2xl space-y-4" onclick="event.stopPropagation()">
+      <button onclick="hideModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-stone-800 text-stone-300 hover:bg-stone-700 flex items-center justify-center text-sm font-bold">✕</button>
+
+      <div id="modal-header-badge" class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider"></div>
+      <div>
+        <h3 id="modal-title" class="font-mythic text-2xl font-bold text-stone-100"></h3>
+        <p id="modal-quechua" class="text-xs text-amber-400 font-medium mt-0.5"></p>
+      </div>
+
+      <p id="modal-desc" class="text-sm text-stone-300 leading-relaxed"></p>
+
+      <div class="bg-stone-950/80 border border-stone-800 rounded-xl p-3.5">
+        <p class="text-[11px] uppercase tracking-wider text-stone-400 font-bold mb-1">Classroom Somatic Practice</p>
+        <p id="modal-practice" class="text-xs text-stone-200 leading-relaxed"></p>
+      </div>
+
+      <!-- Peer-to-Peer Trade QR -->
+      <div class="bg-white text-stone-900 rounded-2xl p-4 flex flex-col items-center text-center">
+        <p class="text-xs font-bold uppercase tracking-wider text-stone-800 mb-2">Offer This Card in Ayni</p>
+        <div id="modal-qrcode" class="p-1 bg-white"></div>
+        <p class="text-[11px] text-stone-600 mt-2">Have a colleague scan your screen with their camera to receive this card, then scan theirs in return.</p>
       </div>
     </div>
-  </div>
-
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-stone-900 border border-amber-400/50 text-xs font-semibold text-amber-200 shadow-2xl no-print">
-    Copied to clipboard!
   </div>
 
   <script>
-    // =========================================================================
-    // 1. DIRECTION THEMES & CUSTOM ANIMAL SVG EMBLEMS
-    // =========================================================================
-    const DIRECTION_META = {
-      SOUTH: {
-        key: 'SOUTH',
-        label: 'South',
-        quechua: 'Sachamama',
+    const DIRECTIONS = {
+      south: {
+        id: 'south',
+        name: 'South · Sachamama',
         animal: 'Serpent',
         element: 'Earth & Shedding',
-        badgeBg: 'bg-emerald-950/80 border-emerald-500/60 text-emerald-200',
-        cardGradient: 'from-emerald-950 via-[#173d31] to-[#3b2319] border-emerald-500/60',
-        pillStyle: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40',
-        iconBg: 'bg-emerald-900/60 border-emerald-400/40 text-emerald-200',
-        accentHex: '#34D399',
-        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full p-1.5">
-                <path d="M18 50c-4-4-2-11 5-13l18-5c7-2 9-9 4-14-4-4-11-3-15 1l-8 8"/>
-                <path d="M22 27c-5 5-4 13 2 17 5 3 12 2 17-2l7-6"/>
-                <circle cx="46" cy="17" r="2" fill="currentColor"/>
-                <path d="M49 15l4-2M49 17l4 1"/>
-              </svg>`
+        color: 'emerald',
+        badgeClass: 'bg-emerald-950 text-emerald-300 border border-emerald-700/60',
+        accentBorder: 'border-emerald-600/50',
+        prompt: 'Shedding stress, grounding in the body, and releasing past tension.'
       },
-      WEST: {
-        key: 'WEST',
-        label: 'West',
-        quechua: 'Otorongo',
+      west: {
+        id: 'west',
+        name: 'West · Otorongo',
         animal: 'Puma / Jaguar',
-        element: 'Heart & Courage',
-        badgeBg: 'bg-indigo-950/80 border-amber-500/60 text-amber-200',
-        cardGradient: 'from-[#28254A] via-[#3a2645] to-[#4a2c18] border-amber-500/60',
-        pillStyle: 'bg-amber-500/20 text-amber-200 border-amber-400/40',
-        iconBg: 'bg-amber-900/40 border-amber-400/40 text-amber-200',
-        accentHex: '#FBBF24',
-        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full p-1.5">
-                <path d="M16 22l-3-9 10 4c3-1 6-1 9-1s6 0 9 1l10-4-3 9c3 4 4 9 3 14-2 8-10 14-19 14s-17-6-19-14c-1-5 0-10 3-14z"/>
-                <circle cx="25" cy="30" r="2" fill="currentColor"/>
-                <circle cx="39" cy="30" r="2" fill="currentColor"/>
-                <path d="M29 38l3 3 3-3M32 41v4"/>
-                <path d="M24 44c3 2 13 2 16 0"/>
-              </svg>`
+        element: 'Water & Courage',
+        color: 'amber',
+        badgeClass: 'bg-amber-950 text-amber-300 border border-amber-700/60',
+        accentBorder: 'border-amber-600/50',
+        prompt: 'Stepping beyond fear, calm presence, and holding steady boundaries.'
       },
-      NORTH: {
-        key: 'NORTH',
-        label: 'North',
-        quechua: "Siwar Q'enti",
+      north: {
+        id: 'north',
+        name: "North · Siwar Q'enti",
         animal: 'Hummingbird',
-        element: 'Joy & Ancestral Wisdom',
-        badgeBg: 'bg-cyan-950/80 border-cyan-400/60 text-cyan-200',
-        cardGradient: 'from-[#133b44] via-[#184e59] to-[#3d3319] border-cyan-400/60',
-        pillStyle: 'bg-cyan-500/20 text-cyan-200 border-cyan-400/40',
-        iconBg: 'bg-cyan-900/50 border-cyan-300/40 text-cyan-200',
-        accentHex: '#22D3EE',
-        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full p-1.5">
-                <path d="M42 22l14-4-12 8"/>
-                <path d="M42 22c-3-4-9-4-12 0-4 5-6 12-6 19l-8 9 11-4c6-2 12-7 15-14 1-3 1-7 0-10z"/>
-                <path d="M30 24C22 14 12 13 8 16c4 5 11 9 18 11"/>
-                <path d="M27 29C18 24 10 25 7 28c4 4 10 5 16 5"/>
-                <circle cx="39" cy="22" r="1.5" fill="currentColor"/>
-              </svg>`
+        element: 'Air & Joy',
+        color: 'sky',
+        badgeClass: 'bg-sky-950 text-sky-300 border border-sky-700/60',
+        accentBorder: 'border-sky-600/50',
+        prompt: 'Resilience, lightness, clarity of mind, and finding joy in the journey.'
       },
-      EAST: {
-        key: 'EAST',
-        label: 'East',
-        quechua: 'Kuntur',
-        animal: 'Condor',
-        element: 'Vision & Rising Above',
-        badgeBg: 'bg-sky-950/80 border-sky-400/60 text-sky-200',
-        cardGradient: 'from-[#162d4c] via-[#1e3f66] to-[#473819] border-sky-400/60',
-        pillStyle: 'bg-sky-500/20 text-sky-200 border-sky-300/40',
-        iconBg: 'bg-sky-900/50 border-sky-300/40 text-sky-200',
-        accentHex: '#60A5FA',
-        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full p-1.5">
-                <path d="M32 18c-3 0-5 2-5 5v6c-8-6-17-8-21-6 3 6 9 10 17 12-5 2-9 5-11 8 6 0 12-2 16-5l4 10 4-10c4 3 10 5 16 5-2-3-6-6-11-8 8-2 14-6 17-12-4-2-13 0-21 6v-6c0-3-2-5-5-5z"/>
-                <path d="M32 18l3-3"/>
-              </svg>`
+      east: {
+        id: 'east',
+        name: 'East · Kuntur',
+        animal: 'Condor / Eagle',
+        element: 'Fire & Vision',
+        color: 'rose',
+        badgeClass: 'bg-rose-950 text-rose-300 border border-rose-700/60',
+        accentBorder: 'border-rose-600/50',
+        prompt: 'High-altitude perspective, freedom, and seeing the whole system clearly.'
       }
     };
 
-    // =========================================================================
-    // 2. COMPLETE 20-CARD DECK DATA (5 PER DIRECTION)
-    // =========================================================================
-    const DECK_CARDS = [
-      // SOUTH — SACHAMAMA (SERPENT)
-      {
-        id: 'S1',
-        direction: 'SOUTH',
-        quechuaName: 'Sachamama',
-        animal: 'Serpent',
-        aspectTitle: 'Shedding the Old',
-        classroomPrompt: 'Before starting a new lesson, invite students to exhale tension and leave the previous period outside the door.'
-      },
-      {
-        id: 'S2',
-        direction: 'SOUTH',
-        quechuaName: 'Sachamama',
-        animal: 'Serpent',
-        aspectTitle: 'Grounded Presence',
-        classroomPrompt: 'Plant both feet firmly on the floor for three slow breaths to anchor your nervous system before addressing a stressed class.'
-      },
-      {
-        id: 'S3',
-        direction: 'SOUTH',
-        quechuaName: 'Sachamama',
-        animal: 'Serpent',
-        aspectTitle: 'Somatic Listening',
-        classroomPrompt: 'Notice subtle physical cues of fatigue or overload in the room and pause for a 60-second stretch break.'
-      },
-      {
-        id: 'S4',
-        direction: 'SOUTH',
-        quechuaName: 'Sachamama',
-        animal: 'Serpent',
-        aspectTitle: 'Earth Rhythm',
-        classroomPrompt: 'Pace transitions intentionally rather than rushing—steady, unhurried cadence signals safety to anxious minds.'
-      },
-      {
-        id: 'S5',
-        direction: 'SOUTH',
-        quechuaName: 'Sachamama',
-        animal: 'Serpent',
-        aspectTitle: 'Non-Judgment',
-        classroomPrompt: 'Observe a challenging student behavior with curiosity rather than reactivity, separating the person from the stress response.'
-      },
+    const CARDS = [
+      // SOUTH - SERPENT (5)
+      { id: 's1', dir: 'south', title: 'Shedding the Past', quechua: 'Sachamama · Renewal', desc: 'Like the serpent sheds its skin all at once, release accumulated tension from earlier classes before entering a new room.', practice: 'Drop your shoulders away from your ears and take 3 slow exhales longer than your inhales.' },
+      { id: 's2', dir: 'south', title: 'Grounded Presence', quechua: 'Allpa · Earth Anchor', desc: 'Stability starts from the ground up. When a classroom feels chaotic, your physical stillness becomes the anchor.', practice: 'Plant both feet flat on the floor and notice 3 points of physical contact before speaking.' },
+      { id: 's3', dir: 'south', title: 'Somatic Listening', quechua: 'Ukhupacha · Body Wisdom', desc: 'Your nervous system registers stress before your thoughts do. Listening early prevents mid-semester burnout.', practice: 'Scan jaw, neck, and hands for hidden tightness; soften them for 15 seconds.' },
+      { id: 's4', dir: 'south', title: 'Non-Judgment', quechua: 'Ch’uya · Clear Perception', desc: 'Observe student behavior as information rather than personal opposition—seeing what is happening without reactive heat.', practice: 'Pause 3 seconds after a challenging student comment before choosing your response.' },
+      { id: 's5', dir: 'south', title: 'Earth Rhythm', quechua: 'Pachamama · Sustainable Pace', desc: 'Nothing in nature blooms year-round without rest. Honor natural cycles of high focus and deliberate recovery.', practice: 'Build a 60-second quiet transition pause between heavy cognitive blocks.' },
 
-      // WEST — OTORONGO (PUMA / JAGUAR)
-      {
-        id: 'W1',
-        direction: 'WEST',
-        quechuaName: 'Otorongo',
-        animal: 'Puma',
-        aspectTitle: 'Calm Courage',
-        classroomPrompt: 'Meet difficult classroom or advisory conversations with a lowered voice, relaxed shoulders, and steady eye contact.'
-      },
-      {
-        id: 'W2',
-        direction: 'WEST',
-        quechuaName: 'Otorongo',
-        animal: 'Puma',
-        aspectTitle: 'Sacred Stillness',
-        classroomPrompt: 'Allow five full seconds of comfortable silence after asking a deep question so thoughtful voices can emerge.'
-      },
-      {
-        id: 'W3',
-        direction: 'WEST',
-        quechuaName: 'Otorongo',
-        animal: 'Puma',
-        aspectTitle: 'Heart Integrity',
-        classroomPrompt: 'Align your classroom expectations with genuine care—students regulate best when warmth and structure coexist.'
-      },
-      {
-        id: 'W4',
-        direction: 'WEST',
-        quechuaName: 'Otorongo',
-        animal: 'Puma',
-        aspectTitle: 'Beyond Fear',
-        classroomPrompt: 'Normalize mistakes as data in learning so students step out of perfectionism and exam paralysis.'
-      },
-      {
-        id: 'W5',
-        direction: 'WEST',
-        quechuaName: 'Otorongo',
-        animal: 'Puma',
-        aspectTitle: 'Boundary Clarity',
-        classroomPrompt: 'Protect your own recovery windows during the school week—sustainable teaching requires clear energetic boundaries.'
-      },
+      // WEST - PUMA (5)
+      { id: 'w1', dir: 'west', title: 'Calm Courage', quechua: 'Otorongo · Fearless Heart', desc: 'True strength is quiet and unhurried. You do not need to match a stressed student’s urgency to guide them.', practice: 'Lower your vocal pace and volume by 20% during tense classroom moments.' },
+      { id: 'w2', dir: 'west', title: 'Sacred Stillness', quechua: 'Ch’in · Holding Space', desc: 'Holding space means resisting the urge to immediately fix every discomfort, allowing students to find their own footing.', practice: 'Practice 30 seconds of comfortable silence after asking a deep reflection question.' },
+      { id: 'w3', dir: 'west', title: 'Heart Integrity', quechua: 'Munay · Unconditional Presence', desc: 'Lead with steady warmth and clear expectations—where psychological safety and accountability coexist.', practice: 'Greet students at the door with unhurried eye contact and a calm breath.' },
+      { id: 'w4', dir: 'west', title: 'Beyond Fear', quechua: 'Amaru · Emotional Mastery', desc: 'High-stakes exams trigger fight-or-flight. Naming the stress response turns panic into manageable focus.', practice: 'Invite students to place one hand on their chest and take 3 steady breaths before a test.' },
+      { id: 'w5', dir: 'west', title: 'Boundary Clarity', quechua: 'Saywa · Healthy Limits', desc: 'Protecting your own energy allows you to show up genuinely for others without depletion or resentment.', practice: 'Choose one end-of-day boundary to close your workday cleanly.' },
 
-      // NORTH — SIWAR Q'ENTI (HUMMINGBIRD)
-      {
-        id: 'N1',
-        direction: 'NORTH',
-        quechuaName: "Siwar Q'enti",
-        animal: 'Hummingbird',
-        aspectTitle: 'Nectar of Joy',
-        classroomPrompt: 'Open advisory or class by asking students to share one small bright spot or moment of gratitude from their week.'
-      },
-      {
-        id: 'N2',
-        direction: 'NORTH',
-        quechuaName: "Siwar Q'enti",
-        animal: 'Hummingbird',
-        aspectTitle: 'Epic Resilience',
-        classroomPrompt: 'Remind students that endurance is built through micro-recoveries, not endless uninterrupted grinding.'
-      },
-      {
-        id: 'N3',
-        direction: 'NORTH',
-        quechuaName: "Siwar Q'enti",
-        animal: 'Hummingbird',
-        aspectTitle: 'Lightness of Being',
-        classroomPrompt: 'Bring humor and playfulness into a heavy academic week to dissolve collective tension in seconds.'
-      },
-      {
-        id: 'N4',
-        direction: 'NORTH',
-        quechuaName: "Siwar Q'enti",
-        animal: 'Hummingbird',
-        aspectTitle: 'Ancestral Wisdom',
-        classroomPrompt: 'Honor the diverse cultural knowledge and lived stories students bring into the classroom community.'
-      },
-      {
-        id: 'N5',
-        direction: 'NORTH',
-        quechuaName: "Siwar Q'enti",
-        animal: 'Hummingbird',
-        aspectTitle: 'Focused Presence',
-        classroomPrompt: 'Single-task with full attention during student check-ins—five minutes of undivided presence outweighs an hour of distracted multitasking.'
-      },
+      // NORTH - HUMMINGBIRD (5)
+      { id: 'n1', dir: 'north', title: 'Nectar of Joy', quechua: "Siwar Q'enti · Sweet Focus", desc: 'Even on an epic migration, the hummingbird stops for nectar. Small moments of curiosity and humor refuel learning.', practice: 'Open advisory with one prompt: "What gave you energy in the last 24 hours?"' },
+      { id: 'n2', dir: 'north', title: 'Epic Resilience', quechua: 'Kallpa · Stamina', desc: 'Small wings cross vast distances through rhythm and persistence rather than brute force.', practice: 'Break an overwhelming grading or planning task into one focused 15-minute sprint.' },
+      { id: 'n3', dir: 'north', title: 'Lightness of Being', quechua: 'Sami · Refined Energy', desc: 'Release heavy, ruminating thoughts (*hucha*) so your attention stays agile and responsive in the present moment.', practice: 'Step outside or look at greenery for 60 seconds between back-to-back lessons.' },
+      { id: 'n4', dir: 'north', title: 'Lineage & Mentorship', quechua: 'Yachay · Shared Wisdom', desc: 'Every classroom carries the mentors and experiences that shaped us. Learning thrives when wisdom flows both ways.', practice: 'Ask students what strategy helped them learn best this week.' },
+      { id: 'n5', dir: 'north', title: 'Hovering Presence', quechua: 'Kunan · Right Now', desc: 'The hummingbird can hover completely still mid-air. Anchoring in the present stops anxiety about next week’s deadlines.', practice: 'Name 3 textures you can feel and 2 sounds you can hear right now.' },
 
-      // EAST — KUNTUR (CONDOR)
-      {
-        id: 'E1',
-        direction: 'EAST',
-        quechuaName: 'Kuntur',
-        animal: 'Condor',
-        aspectTitle: 'High-Altitude Vision',
-        classroomPrompt: 'Zoom out with students before major exams so a single grade is seen in perspective against their long-term growth.'
-      },
-      {
-        id: 'E2',
-        direction: 'EAST',
-        quechuaName: 'Kuntur',
-        animal: 'Condor',
-        aspectTitle: 'Inner Freedom',
-        classroomPrompt: 'Offer meaningful choice in how students demonstrate mastery, shifting motivation from compliance to agency.'
-      },
-      {
-        id: 'E3',
-        direction: 'EAST',
-        quechuaName: 'Kuntur',
-        animal: 'Condor',
-        aspectTitle: 'Rising Above',
-        classroomPrompt: 'When classroom friction rises, mentally step onto the thermal updraft—respond from principle rather than impulse.'
-      },
-      {
-        id: 'E4',
-        direction: 'EAST',
-        quechuaName: 'Kuntur',
-        animal: 'Condor',
-        aspectTitle: 'Systems Perspective',
-        classroomPrompt: 'Connect classroom learning to real-world ecosystems and community reciprocity so students see how everything links.'
-      },
-      {
-        id: 'E5',
-        direction: 'EAST',
-        quechuaName: 'Kuntur',
-        animal: 'Condor',
-        aspectTitle: 'Clear Horizon',
-        classroomPrompt: 'Close each class with a clean summary and calm departure ritual so students leave with mental clarity.'
-      }
+      // EAST - CONDOR (5)
+      { id: 'e1', dir: 'east', title: 'High-Altitude Vision', quechua: 'Kuntur · Big Picture', desc: 'Rising above daily friction reveals the whole valley. Zooming out restores perspective when small details feel overwhelming.', practice: 'Ask yourself: "Will this small friction matter two weeks from now?"' },
+      { id: 'e2', dir: 'east', title: 'Inner Freedom', quechua: 'Qispikay · Unburdened Mind', desc: 'Thermal currents lift the condor effortlessly. Aligning lessons with core purpose reduces friction for both teacher and student.', practice: 'Cut one low-value task this week to protect space for meaningful inquiry.' },
+      { id: 'e3', dir: 'east', title: 'Systems Perspective', quechua: 'Ayni · Interdependence', desc: 'Every classroom is an ecosystem. A small shift in tone, seating, or pacing ripples across the entire group.', practice: 'Observe one positive feedback loop already working well in your class.' },
+      { id: 'e4', dir: 'east', title: 'Clear Horizon', quechua: 'Inti · Dawn Clarity', desc: 'Each new class period is a clean sunrise—an opportunity to reset the emotional climate of the room.', practice: 'Take one intentional breath at the classroom threshold before starting a new period.' },
+      { id: 'e5', dir: 'east', title: 'Wing-to-Wing Support', quechua: 'Yanantin · Co-Regulation', desc: 'Condors ride thermals together. Peer support among educators turns individual stress into shared resilience.', practice: 'Check in with one colleague today simply to listen without offering unsolicited advice.' }
     ];
 
-    // =========================================================================
-    // 3. STATE MANAGEMENT (localStorage)
-    // =========================================================================
-    const STORAGE_KEY = 'ayni_four_directions_state_v1';
+    const STORAGE_KEY = 'ayni_collected_cards_v1';
+    const HOST_KEY = 'ayni_host_mode_v1';
+    let collectedIds = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let isHost = localStorage.getItem(HOST_KEY) === 'true';
+    let activeFilter = 'all';
+    let titleTapCount = 0;
+    let titleTapTimer = null;
 
-    let appState = {
-      unlockedIds: [], // e.g. ['S1', 'W3']
-      tradesCount: 0,
-      activeFilter: 'ALL'
-    };
+    function saveCollection() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(collectedIds));
+    }
 
-    let currentModalCard = null;
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.unlockedIds)) {
-            appState.unlockedIds = parsed.unlockedIds;
-          }
-          if (typeof parsed.tradesCount === 'number') {
-            appState.tradesCount = parsed.tradesCount;
-          }
-        }
-      } catch (err) {
-        console.warn('Could not load saved state:', err);
+    function applyHostVisibility() {
+      const hostBtn = document.getElementById('tab-host');
+      if (isHost) {
+        hostBtn.classList.remove('hidden');
+      } else {
+        hostBtn.classList.add('hidden');
+        switchTab('deck');
       }
     }
 
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          unlockedIds: appState.unlockedIds,
-          tradesCount: appState.tradesCount
-        }));
-      } catch (err) {
-        console.warn('Could not save state:', err);
+    function handleTitleTap() {
+      titleTapCount++;
+      clearTimeout(titleTapTimer);
+      titleTapTimer = setTimeout(() => { titleTapCount = 0; }, 1200);
+      if (titleTapCount >= 3) {
+        titleTapCount = 0;
+        isHost = !isHost;
+        localStorage.setItem(HOST_KEY, isHost ? 'true' : 'false');
+        applyHostVisibility();
+        showToast(
+          isHost ? 'Facilitator Mode Unlocked' : 'Facilitator Mode Hidden',
+          isHost ? 'Wall QRs & Host tab is now visible in the top right.' : 'Returned to standard participant view.'
+        );
       }
     }
 
-    // =========================================================================
-    // 4. URL QUERY PARAMETER HANDLER (?draw=SOUTH / ?trade=S1)
-    // =========================================================================
-    function handleIncomingQueryParams() {
+    function exitHostMode() {
+      isHost = false;
+      localStorage.setItem(HOST_KEY, 'false');
+      applyHostVisibility();
+    }
+
+    function showToast(title, msg) {
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-banner').classList.remove('hidden');
+    }
+
+    function dismissToast() {
+      document.getElementById('toast-banner').classList.add('hidden');
+    }
+
+    function drawRandomFromWall(dirId) {
+      const pool = CARDS.filter(c => c.dir === dirId);
+      const unowned = pool.filter(c => !collectedIds.includes(c.id));
+      const candidates = unowned.length > 0 ? unowned : pool;
+      const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+      const isNew = !collectedIds.includes(chosen.id);
+      if (isNew) {
+        collectedIds.push(chosen.id);
+        saveCollection();
+      }
+      renderAll();
+      showToast(
+        isNew ? `Drawn from ${DIRECTIONS[dirId].name}!` : `Revisited ${DIRECTIONS[dirId].name}`,
+        `You received "${chosen.title}" (${chosen.quechua}). Tap the card to share it in Ayni!`
+      );
+      openCardModal(chosen.id);
+    }
+
+    function receiveTradedCard(cardId) {
+      const card = CARDS.find(c => c.id === cardId);
+      if (!card) return;
+      const isNew = !collectedIds.includes(card.id);
+      if (isNew) {
+        collectedIds.push(card.id);
+        saveCollection();
+      }
+      renderAll();
+      showToast(
+        isNew ? 'Ayni Exchange Complete · New Card Unlocked!' : 'Card Already in Your Deck',
+        `You received "${card.title}" (${DIRECTIONS[card.dir].name}). Now let your partner scan one of your cards!`
+      );
+    }
+
+    function handleUrlParams() {
       const params = new URLSearchParams(window.location.search);
-      const drawDir = params.get('draw');
-      const tradeId = params.get('trade');
+      const wall = params.get('wall');
+      const card = params.get('card');
+      const hostParam = params.get('host');
 
-      let handled = false;
-
-      if (drawDir) {
-        const normalizedDir = drawDir.trim().toUpperCase();
-        if (DIRECTION_META[normalizedDir]) {
-          drawFromDirection(normalizedDir, false);
-          handled = true;
-        }
-      } else if (tradeId) {
-        const normalizedId = tradeId.trim().toUpperCase();
-        const card = DECK_CARDS.find(c => c.id === normalizedId);
-        if (card) {
-          receiveTradedCard(card);
-          handled = true;
-        }
+      if (hostParam === 'ayni' || hostParam === '1' || hostParam === 'true') {
+        isHost = true;
+        localStorage.setItem(HOST_KEY, 'true');
       }
 
-      // Clean URL query parameters so refreshing doesn't re-trigger draws/trades
-      if (handled && window.history && window.history.replaceState) {
-        const cleanUrl = window.location.origin + window.location.pathname;
-        window.history.replaceState({}, document.title, cleanUrl);
+      if (wall && DIRECTIONS[wall]) {
+        drawRandomFromWall(wall);
+        window.history.replaceState({}, document.title, window.location.pathname);
+      } else if (card) {
+        receiveTradedCard(card);
+        window.history.replaceState({}, document.title, window.location.pathname);
+      } else if (hostParam) {
+        window.history.replaceState({}, document.title, window.location.pathname);
       }
     }
 
-    // Draw 1 card from a direction (prefers unowned cards first)
-    function drawFromDirection(directionKey, switchToCollection = false) {
-      const dirCards = DECK_CARDS.filter(c => c.direction === directionKey);
-      if (!dirCards.length) return;
+    function renderStatus() {
+      document.getElementById('deck-count').textContent = collectedIds.length;
+      const grid = document.getElementById('direction-status-grid');
+      grid.innerHTML = '';
 
-      const unowned = dirCards.filter(c => !appState.unlockedIds.includes(c.id));
-      const pool = unowned.length > 0 ? unowned : dirCards;
-      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      let balancedCount = 0;
 
-      const isNew = !appState.unlockedIds.includes(chosen.id);
-      if (isNew) {
-        appState.unlockedIds.push(chosen.id);
-        saveState();
-      }
+      Object.values(DIRECTIONS).forEach(dir => {
+        const dirCards = CARDS.filter(c => c.dir === dir.id);
+        const ownedCount = dirCards.filter(c => collectedIds.includes(c.id)).length;
+        if (ownedCount > 0) balancedCount++;
 
-      if (switchToCollection) {
-        switchView('collection');
-      }
-      renderAll();
-
-      const meta = DIRECTION_META[directionKey];
-      openCardModal(chosen, {
-        type: 'DRAW',
-        title: isNew ? `Card Drawn from the ${meta.label}!` : `${meta.label} Station Visited`,
-        sub: isNew
-          ? `${meta.quechua} (${meta.animal}) — "${chosen.aspectTitle}" added to your deck.`
-          : `You already hold all 5 ${meta.animal} aspects! Share this QR with a peer in Ayni.`
-      });
-    }
-
-    // Receive a specific card from a colleague's QR code (?trade=ID)
-    function receiveTradedCard(card) {
-      const isNew = !appState.unlockedIds.includes(card.id);
-      if (isNew) {
-        appState.unlockedIds.push(card.id);
-      }
-      appState.tradesCount += 1;
-      saveState();
-
-      switchView('collection');
-      renderAll();
-
-      const meta = DIRECTION_META[card.direction];
-      openCardModal(card, {
-        type: 'TRADE',
-        title: isNew ? 'Ayni Exchange Received!' : 'Ayni Connection Renewed!',
-        sub: isNew
-          ? `You received "${card.aspectTitle}" (${meta.animal}). Now let your partner scan one of your cards!`
-          : `You already hold "${card.aspectTitle}". Show one of your cards so your partner can scan it!`
-      });
-    }
-
-    // =========================================================================
-    // 5. RENDERING UI (HARMONY TRACKER, GRID, WALL QRs)
-    // =========================================================================
-    function renderAll() {
-      renderHarmonyTracker();
-      renderCardsGrid();
-    }
-
-    function renderHarmonyTracker() {
-      const totalUnlocked = appState.unlockedIds.length;
-      document.getElementById('stat-total').textContent = `${totalUnlocked} / 20`;
-      document.getElementById('stat-trades').textContent = appState.tradesCount;
-
-      const emptyTip = document.getElementById('empty-deck-tip');
-      if (totalUnlocked === 0) {
-        emptyTip.classList.remove('hidden');
-      } else {
-        emptyTip.classList.add('hidden');
-      }
-
-      const badgesContainer = document.getElementById('harmony-badges');
-      badgesContainer.innerHTML = '';
-
-      let directionsCompleted = 0;
-
-      ['SOUTH', 'WEST', 'NORTH', 'EAST'].forEach(dirKey => {
-        const meta = DIRECTION_META[dirKey];
-        const countInDir = DECK_CARDS.filter(
-          c => c.direction === dirKey && appState.unlockedIds.includes(c.id)
-        ).length;
-        const hasAtLeastOne = countInDir > 0;
-        if (hasAtLeastOne) directionsCompleted++;
-
-        const badge = document.createElement('div');
-        badge.className = hasAtLeastOne
-          ? `rounded-xl p-2 border text-center transition-all shadow-md ${meta.badgeBg}`
-          : 'rounded-xl p-2 border border-stone-800 bg-obsidian/60 text-center opacity-45 transition-all';
-
-        badge.innerHTML = `
-          <div class="w-6 h-6 mx-auto mb-1 ${hasAtLeastOne ? '' : 'grayscale'}">${meta.svg}</div>
-          <p class="font-display text-[10px] sm:text-xs font-bold leading-tight">${meta.label}</p>
-          <p class="text-[10px] opacity-85">${meta.animal}</p>
-          <span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-black/30">
-            ${countInDir}/5
-          </span>
+        const el = document.createElement('div');
+        el.className = `rounded-xl p-3 border ${ownedCount > 0 ? dir.badgeClass : 'bg-stone-950/60 border-stone-800 text-stone-500'}`;
+        el.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold">${dir.animal}</span>
+            <span class="text-xs font-mono">${ownedCount}/5</span>
+          </div>
+          <p class="text-[11px] opacity-80 mt-0.5">${dir.name.split('·')[0].trim()}</p>
         `;
-        badgesContainer.appendChild(badge);
+        grid.appendChild(el);
       });
 
-      const banner = document.getElementById('ayni-complete-banner');
-      if (directionsCompleted === 4) {
-        banner.classList.remove('hidden');
+      const badge = document.getElementById('ayni-badge');
+      if (balancedCount === 4) {
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/50';
+        badge.textContent = '✦ Ayni Balance Achieved (4/4)';
       } else {
-        banner.classList.add('hidden');
+        badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-stone-800 text-stone-400 border border-stone-700';
+        badge.textContent = `${balancedCount} / 4 Directions Balanced`;
       }
     }
 
-    function setFilter(filterKey) {
-      appState.activeFilter = filterKey;
-      document.querySelectorAll('.filter-btn').forEach(btn => {
-        const isSelected = btn.getAttribute('data-filter') === filterKey;
-        if (isSelected) {
-          btn.className = 'filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-parchment text-obsidian shadow transition';
-        } else {
-          btn.className = 'filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-basalt text-stone-300 border border-stone-800 hover:border-stone-600 transition';
-        }
-      });
-      renderCardsGrid();
-    }
-
-    function renderCardsGrid() {
+    function renderCards() {
       const grid = document.getElementById('cards-grid');
       grid.innerHTML = '';
 
-      const filtered = appState.activeFilter === 'ALL'
-        ? DECK_CARDS
-        : DECK_CARDS.filter(c => c.direction === appState.activeFilter);
+      const filtered = activeFilter === 'all'
+        ? CARDS
+        : CARDS.filter(c => c.dir === activeFilter);
 
       filtered.forEach(card => {
-        const isUnlocked = appState.unlockedIds.includes(card.id);
-        const meta = DIRECTION_META[card.direction];
+        const dir = DIRECTIONS[card.dir];
+        const unlocked = collectedIds.includes(card.id);
 
         const el = document.createElement('div');
-
-        if (isUnlocked) {
-          el.className = `holo-card cursor-pointer rounded-2xl p-3.5 border bg-gradient-to-br ${meta.cardGradient} shadow-lg flex flex-col justify-between min-h-[195px] hover:-translate-y-0.5`;
-          el.onclick = () => openCardModal(card, null);
-
+        if (unlocked) {
+          el.className = `holo-card rounded-2xl p-4 border ${dir.accentBorder} cursor-pointer hover:scale-[1.01] transition flex flex-col justify-between gap-3`;
+          el.onclick = () => openCardModal(card.id);
           el.innerHTML = `
             <div>
-              <div class="flex items-center justify-between gap-1 mb-2">
-                <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider border ${meta.pillStyle}">
-                  ${meta.label}
-                </span>
-                <span class="font-display text-[10px] font-bold opacity-75">${card.id}</span>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${dir.badgeClass}">${dir.name}</span>
+                <span class="text-[10px] font-bold text-amber-300">TAP TO TRADE QR</span>
               </div>
-
-              <div class="w-11 h-11 rounded-xl border ${meta.iconBg} flex items-center justify-center my-2">
-                ${meta.svg}
-              </div>
-
-              <p class="text-[10px] uppercase tracking-wider opacity-80 font-semibold">${meta.quechua}</p>
-              <h3 class="font-display text-sm font-bold text-white leading-snug mt-0.5">${card.aspectTitle}</h3>
+              <h3 class="font-mythic text-base font-bold text-stone-100">${card.title}</h3>
+              <p class="text-[11px] text-amber-400/90 font-medium">${card.quechua}</p>
+              <p class="text-xs text-stone-300 mt-2 line-clamp-3 leading-relaxed">${card.desc}</p>
             </div>
-
-            <div class="mt-3 pt-2 border-t border-white/15 flex items-center justify-between text-[10px] font-semibold text-amber-200">
-              <span>Tap to Trade (QR)</span>
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm14 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
-              </svg>
+            <div class="pt-2 border-t border-stone-800/80 flex items-center justify-between text-[11px] text-stone-400">
+              <span>${dir.animal} Archetype</span>
+              <span class="text-stone-200 font-semibold">Show QR →</span>
             </div>
           `;
         } else {
-          // Locked silhouette card
-          el.className = 'rounded-2xl p-3.5 border border-stone-800/90 bg-basalt/45 flex flex-col justify-between min-h-[195px] opacity-65';
+          el.className = 'rounded-2xl p-4 border border-stone-800/80 bg-stone-900/40 flex flex-col justify-between gap-3 opacity-60';
           el.innerHTML = `
             <div>
-              <div class="flex items-center justify-between gap-1 mb-2">
-                <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-stone-900 text-stone-500 border border-stone-800">
-                  ${meta.label}
-                </span>
-                <span class="font-display text-[10px] text-stone-600">${card.id}</span>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-stone-800 text-stone-400">${dir.name}</span>
+                <span class="text-[10px] text-stone-500">LOCKED</span>
               </div>
-
-              <div class="w-11 h-11 rounded-xl border border-stone-800 bg-obsidian/70 text-stone-600 flex items-center justify-center my-2">
-                ${meta.svg}
-              </div>
-
-              <p class="text-[10px] uppercase tracking-wider text-stone-500 font-semibold">${meta.animal}</p>
-              <h3 class="font-display text-xs font-bold text-stone-400 leading-snug mt-0.5">Unclaimed Aspect</h3>
+              <h3 class="font-mythic text-base font-bold text-stone-500">${card.title}</h3>
+              <p class="text-xs text-stone-500 mt-2">Scan the ${dir.animal} wall basket or trade with a colleague holding this card to unlock.</p>
             </div>
-
-            <div class="mt-3 pt-2 border-t border-stone-800/80 text-[10px] text-stone-500 leading-tight">
-              Trade with a peer or visit the ${meta.label} wall
+            <div class="pt-2 border-t border-stone-800/50 text-[11px] text-stone-600">
+              Awaiting Ayni Exchange
             </div>
           `;
         }
-
         grid.appendChild(el);
       });
     }
 
-    // =========================================================================
-    // 6. CARD DETAIL & LIVE PEER-TO-PEER QR MODAL
-    // =========================================================================
-    function getBaseUrl() {
-      const input = document.getElementById('base-url-input');
-      if (input && input.value.trim()) {
-        return input.value.trim().replace(/\/+$/, '');
-      }
-      return (window.location.origin + window.location.pathname).replace(/\/+$/, '');
-    }
-
-    function openCardModal(card, eventInfo) {
-      currentModalCard = card;
-      const meta = DIRECTION_META[card.direction];
-
-      // Event Banner (Draw or Trade celebration)
-      const banner = document.getElementById('modal-event-banner');
-      if (eventInfo) {
-        banner.classList.remove('hidden');
-        if (eventInfo.type === 'TRADE') {
-          banner.className = 'rounded-2xl px-4 py-2.5 text-center border shadow-lg bg-amber-950/95 border-amber-400/70 text-amber-200';
-        } else {
-          banner.className = 'rounded-2xl px-4 py-2.5 text-center border shadow-lg bg-emerald-950/95 border-emerald-400/70 text-emerald-200';
-        }
-        document.getElementById('modal-event-title').textContent = eventInfo.title;
-        document.getElementById('modal-event-sub').textContent = eventInfo.sub;
-      } else {
-        banner.classList.add('hidden');
-      }
-
-      // Surface styling
-      const surface = document.getElementById('modal-card-surface');
-      surface.className = `tilt-card rounded-3xl p-5 border-2 shadow-2xl relative overflow-hidden bg-gradient-to-br ${meta.cardGradient}`;
-      surface.style.transform = 'rotateX(0deg) rotateY(0deg)';
-
-      const pill = document.getElementById('modal-direction-pill');
-      pill.className = `px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest border ${meta.pillStyle}`;
-      pill.textContent = `${meta.label} · ${meta.element}`;
-
-      document.getElementById('modal-card-id').textContent = `CARD ${card.id}`;
-
-      const iconBox = document.getElementById('modal-animal-icon');
-      iconBox.className = `w-16 h-16 rounded-2xl flex items-center justify-center shrink-0 border shadow-inner ${meta.iconBg}`;
-      iconBox.innerHTML = meta.svg;
-
-      document.getElementById('modal-quechua').textContent = meta.quechua;
-      document.getElementById('modal-aspect-title').textContent = card.aspectTitle;
-      document.getElementById('modal-animal-label').textContent = `Archetype of the ${meta.animal}`;
-      document.getElementById('modal-prompt').textContent = card.classroomPrompt;
-
-      // Generate live QR code encoding ?trade=CARD_ID
-      const tradeUrl = `${getBaseUrl()}?trade=${card.id}`;
-      const qrCanvas = document.getElementById('modal-trade-qr');
-      new QRious({
-        element: qrCanvas,
-        value: tradeUrl,
-        size: 108,
-        level: 'M',
-        background: '#FFFFFF',
-        foreground: '#121316'
-      });
-
-      const modal = document.getElementById('card-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeCardModal() {
-      const modal = document.getElementById('card-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      currentModalCard = null;
-    }
-
-    function closeModalOnBackdrop(e) {
-      if (e.target.id === 'card-modal') {
-        closeCardModal();
-      }
-    }
-
-    function copyTradeLink() {
-      if (!currentModalCard) return;
-      const tradeUrl = `${getBaseUrl()}?trade=${currentModalCard.id}`;
-      const tempInput = document.createElement('input');
-      tempInput.value = tradeUrl;
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      document.execCommand('copy');
-      document.body.removeChild(tempInput);
-      showToast(`Trade link for ${currentModalCard.aspectTitle} copied!`);
-    }
-
-    // Subtle 3D tilt effect on mouse/touch move inside modal
-    function initTiltInteraction() {
-      const wrapper = document.getElementById('tilt-wrapper');
-      const card = document.getElementById('modal-card-surface');
-
-      wrapper.addEventListener('mousemove', (e) => {
-        const rect = wrapper.getBoundingClientRect();
-        const x = (e.clientX - rect.left) / rect.width - 0.5;
-        const y = (e.clientY - rect.top) / rect.height - 0.5;
-        card.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 14}deg)`;
-      });
-
-      wrapper.addEventListener('mouseleave', () => {
-        card.style.transform = 'rotateX(0deg) rotateY(0deg)';
-      });
-    }
-
-    // =========================================================================
-    // 7. FACILITATOR VIEW & PRINTABLE WALL STATION QRs
-    // =========================================================================
-    function switchView(viewName) {
-      const colView = document.getElementById('view-collection');
-      const facView = document.getElementById('view-facilitator');
-      const tabCol = document.getElementById('tab-collection');
-      const tabFac = document.getElementById('tab-facilitator');
-
-      if (viewName === 'collection') {
-        colView.classList.remove('hidden');
-        facView.classList.add('hidden');
-        tabCol.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-amber-500/20 text-amber-300 border border-amber-500/40';
-        tabFac.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-stone-400 hover:text-parchment';
-      } else {
-        colView.classList.add('hidden');
-        facView.classList.remove('hidden');
-        tabFac.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-amber-500/20 text-amber-300 border border-amber-500/40';
-        tabCol.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-stone-400 hover:text-parchment';
-        renderWallQRs();
-      }
-    }
-
-    function resetBaseUrl() {
-      const input = document.getElementById('base-url-input');
-      input.value = window.location.origin + window.location.pathname;
-      renderWallQRs();
-    }
-
-    function renderWallQRs() {
-      const baseUrl = getBaseUrl();
-      const warning = document.getElementById('local-file-warning');
-      if (baseUrl.startsWith('file://') || baseUrl.includes('localhost') || baseUrl.includes('127.0.0.1')) {
-        warning.classList.remove('hidden');
-      } else {
-        warning.classList.add('hidden');
-      }
-
-      const grid = document.getElementById('wall-qr-grid');
+    function renderWallStations() {
+      const grid = document.getElementById('wall-stations-grid');
       grid.innerHTML = '';
+      const baseUrl = window.location.origin + window.location.pathname;
 
-      ['SOUTH', 'WEST', 'NORTH', 'EAST'].forEach(dirKey => {
-        const meta = DIRECTION_META[dirKey];
-        const drawUrl = `${baseUrl}?draw=${dirKey}`;
-
+      Object.values(DIRECTIONS).forEach(dir => {
+        const wallUrl = `${baseUrl}?wall=${dir.id}`;
         const card = document.createElement('div');
-        card.className = 'wall-qr-card rounded-2xl bg-obsidian border border-stone-700 p-4 flex flex-col items-center text-center shadow-lg';
+        card.className = 'print-card bg-stone-900 border border-stone-800 rounded-2xl p-5 flex flex-col items-center text-center space-y-3';
 
-        const canvasId = `wall-qr-canvas-${dirKey}`;
+        const qrContainerId = `wall-qr-${dir.id}`;
         card.innerHTML = `
-          <div class="flex items-center gap-2 mb-1">
-            <span class="w-6 h-6 inline-block text-amber-300">${meta.svg}</span>
-            <span class="text-xs font-bold uppercase tracking-widest text-amber-300">${meta.label} Wall Station</span>
+          <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${dir.badgeClass}">${dir.name}</span>
+          <h3 class="font-mythic text-xl font-bold">${dir.animal} Station</h3>
+          <p class="text-xs text-stone-400 max-w-xs">${dir.prompt}</p>
+          <div class="bg-white p-3 rounded-xl">
+            <div id="${qrContainerId}"></div>
           </div>
-          <h3 class="font-display text-lg font-bold text-parchment">${meta.quechua} · ${meta.animal}</h3>
-          <p class="text-xs text-stone-400 mb-3">${meta.element}</p>
-
-          <div class="bg-white p-3 rounded-2xl shadow-md mb-3">
-            <canvas id="${canvasId}"></canvas>
-          </div>
-
-          <p class="text-[11px] font-semibold text-parchment">Scan to Draw 1 ${meta.animal} Aspect Card</p>
-          <p class="text-[10px] text-stone-500 break-all mt-1 max-w-[230px]">${drawUrl}</p>
+          <p class="text-[11px] text-stone-400">Scan to draw 1 random ${dir.animal} card</p>
+          <button onclick="drawRandomFromWall('${dir.id}'); switchTab('deck');" class="no-print w-full py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-xs font-semibold text-amber-300 transition">
+            Test Draw from ${dir.animal} Wall
+          </button>
         `;
-
         grid.appendChild(card);
 
-        new QRious({
-          element: document.getElementById(canvasId),
-          value: drawUrl,
-          size: 165,
-          level: 'M',
-          background: '#FFFFFF',
-          foreground: '#121316'
-        });
+        setTimeout(() => {
+          const target = document.getElementById(qrContainerId);
+          if (target) {
+            target.innerHTML = '';
+            new QRCode(target, {
+              text: wallUrl,
+              width: 150,
+              height: 150,
+              colorDark: '#161412',
+              colorLight: '#ffffff',
+              correctLevel: QRCode.CorrectLevel.M
+            });
+          }
+        }, 0);
       });
     }
 
-    // Reset confirmation modal handlers
-    function requestResetCollection() {
-      const m = document.getElementById('confirm-modal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
+    function openCardModal(cardId) {
+      const card = CARDS.find(c => c.id === cardId);
+      if (!card) return;
+      const dir = DIRECTIONS[card.dir];
+
+      const badge = document.getElementById('modal-header-badge');
+      badge.className = `inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${dir.badgeClass}`;
+      badge.textContent = dir.name;
+
+      document.getElementById('modal-title').textContent = card.title;
+      document.getElementById('modal-quechua').textContent = card.quechua;
+      document.getElementById('modal-desc').textContent = card.desc;
+      document.getElementById('modal-practice').textContent = card.practice;
+
+      const qrTarget = document.getElementById('modal-qrcode');
+      qrTarget.innerHTML = '';
+      const baseUrl = window.location.origin + window.location.pathname;
+      const tradeUrl = `${baseUrl}?card=${card.id}`;
+
+      new QRCode(qrTarget, {
+        text: tradeUrl,
+        width: 165,
+        height: 165,
+        colorDark: '#161412',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+
+      document.getElementById('card-modal').classList.remove('hidden');
     }
 
-    function closeConfirmModal() {
-      const m = document.getElementById('confirm-modal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
+    function hideModal() {
+      document.getElementById('card-modal').classList.add('hidden');
     }
 
-    function confirmResetCollection() {
-      appState.unlockedIds = [];
-      appState.tradesCount = 0;
-      saveState();
-      closeConfirmModal();
-      renderAll();
-      showToast('Collection reset.');
+    function closeModal(e) {
+      if (e.target.id === 'card-modal') hideModal();
     }
 
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => {
-        t.classList.add('hidden');
-      }, 2600);
+    function setFilter(filter) {
+      activeFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        if (btn.dataset.filter === filter) {
+          btn.className = 'filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-amber-500 text-stone-950';
+        } else {
+          btn.className = 'filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-stone-800 text-stone-300';
+        }
+      });
+      renderCards();
     }
 
-    // =========================================================================
-    // 8. INITIALIZATION
-    // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
-      loadState();
-      document.getElementById('base-url-input').value = window.location.origin + window.location.pathname;
-      initTiltInteraction();
-      renderAll();
-      handleIncomingQueryParams();
-    });
+    function switchTab(tab) {
+      const deckView = document.getElementById('view-deck');
+      const hostView = document.getElementById('view-host');
+      const deckBtn = document.getElementById('tab-deck');
+      const hostBtn = document.getElementById('tab-host');
+
+      if (tab === 'deck') {
+        deckView.classList.remove('hidden');
+        hostView.classList.add('hidden');
+        deckBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-600 text-stone-950 transition';
+        hostBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-800 text-stone-300 hover:bg-stone-700 transition';
+      } else if (isHost) {
+        deckView.classList.add('hidden');
+        hostView.classList.remove('hidden');
+        hostBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-600 text-stone-950 transition';
+        deckBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-800 text-stone-300 hover:bg-stone-700 transition';
+        renderWallStations();
+      }
+    }
+
+    function resetDeck() {
+      if (confirm('Clear your collected cards on this device?')) {
+        collectedIds = [];
+        saveCollection();
+        dismissToast();
+        renderAll();
+      }
+    }
+
+    function renderAll() {
+      renderStatus();
+      renderCards();
+    }
+
+    handleUrlParams();
+    applyHostVisibility();
+    renderAll();
   </script>
 </body>
 </html>
