@@ -6,20 +6,115 @@
   <title>Ayni: Four Directions Card Deck</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #161412;
+      background: radial-gradient(circle at 20% 0%, #241e18 0%, #12100e 55%, #0c0a09 100%);
       color: #f4efe6;
     }
     .font-mythic {
       font-family: 'Cinzel', serif;
     }
-    .holo-card {
-      background: linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.01) 50%, rgba(255,255,255,0.06) 100%);
-      box-shadow: 0 10px 30px -10px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.15);
+
+    /* Holographic Pokemon-Style Card Foil */
+    @keyframes holoShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
     }
+
+    @keyframes foilSweep {
+      0% { transform: translateX(-140%) rotate(25deg); }
+      50%, 100% { transform: translateX(220%) rotate(25deg); }
+    }
+
+    .holo-frame {
+      position: relative;
+      border-radius: 1.25rem;
+      padding: 3px;
+      background-size: 250% 250%;
+      animation: holoShift 7s ease infinite;
+      box-shadow: 0 14px 32px -10px rgba(0, 0, 0, 0.85), 0 0 20px -6px var(--glow-color, rgba(251, 191, 36, 0.35));
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .holo-frame:hover {
+      transform: translateY(-4px) scale(1.015);
+      box-shadow: 0 20px 38px -10px rgba(0, 0, 0, 0.9), 0 0 28px -2px var(--glow-color, rgba(251, 191, 36, 0.55));
+    }
+
+    .holo-south {
+      --glow-color: rgba(16, 185, 129, 0.45);
+      background-image: linear-gradient(125deg, #065f46, #34d399, #a7f3d0, #059669, #10b981);
+    }
+    .holo-west {
+      --glow-color: rgba(245, 158, 11, 0.45);
+      background-image: linear-gradient(125deg, #92400e, #fbbf24, #fde68a, #d97706, #f59e0b);
+    }
+    .holo-north {
+      --glow-color: rgba(56, 189, 248, 0.45);
+      background-image: linear-gradient(125deg, #075985, #38bdf8, #bae6fd, #0284c7, #7dd3fc);
+    }
+    .holo-east {
+      --glow-color: rgba(244, 63, 94, 0.45);
+      background-image: linear-gradient(125deg, #9f1239, #fb7185, #fecdd3, #e11d48, #fda4af);
+    }
+
+    .holo-inner {
+      position: relative;
+      overflow: hidden;
+      border-radius: 1.08rem;
+      background: linear-gradient(160deg, rgba(28, 25, 23, 0.96) 0%, rgba(18, 16, 15, 0.98) 100%);
+      height: 100%;
+    }
+
+    /* Iridescent Foil Overlay */
+    .holo-inner::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        115deg,
+        transparent 20%,
+        rgba(255, 255, 255, 0.08) 36%,
+        rgba(253, 224, 71, 0.14) 44%,
+        rgba(56, 189, 248, 0.14) 52%,
+        rgba(244, 114, 182, 0.14) 60%,
+        transparent 75%
+      );
+      background-size: 200% 200%;
+      animation: holoShift 6s ease-in-out infinite;
+      mix-blend-mode: screen;
+    }
+
+    /* Diagonal Light Shimmer Sweep */
+    .holo-inner::after {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: 0;
+      width: 45%;
+      height: 200%;
+      pointer-events: none;
+      background: linear-gradient(
+        to right,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.13) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      animation: foilSweep 5.5s ease-in-out infinite;
+    }
+
+    .art-window {
+      position: relative;
+      border-radius: 0.85rem;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.65);
+    }
+
     @media print {
       body {
         background: white !important;
@@ -45,17 +140,19 @@
 <body class="min-h-screen pb-16">
 
   <!-- Header -->
-  <header class="no-print sticky top-0 z-30 bg-[#161412]/90 backdrop-blur-md border-b border-stone-800 px-4 py-3">
-    <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
+  <header class="no-print sticky top-0 z-30 bg-[#14110f]/90 backdrop-blur-md border-b border-amber-500/20 px-4 py-3">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
       <div onclick="handleTitleTap()" class="cursor-pointer select-none">
-        <h1 class="font-mythic text-lg sm:text-xl tracking-wider text-amber-300 font-bold">AYNI DECK</h1>
+        <h1 class="font-mythic text-lg sm:text-xl tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-400 to-amber-200 font-extrabold">
+          AYNI DECK
+        </h1>
         <p class="text-xs text-stone-400">Four Directions Somatic Exchange</p>
       </div>
       <div class="flex gap-2">
-        <button id="tab-deck" onclick="switchTab('deck')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-600 text-stone-950 transition">
+        <button id="tab-deck" onclick="switchTab('deck')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-400 to-amber-500 text-stone-950 shadow-md shadow-amber-500/20 transition">
           My Deck (<span id="deck-count">0</span>/20)
         </button>
-        <button id="tab-host" onclick="switchTab('host')" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-800 text-stone-300 hover:bg-stone-700 transition">
+        <button id="tab-host" onclick="switchTab('host')" class="hidden px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-stone-800 text-stone-300 hover:bg-stone-700 border border-stone-700 transition">
           Wall QRs & Host
         </button>
       </div>
@@ -63,24 +160,24 @@
   </header>
 
   <!-- Toast Banner for New / Traded Card -->
-  <div id="toast-banner" class="no-print hidden max-w-4xl mx-auto px-4 mt-4">
-    <div class="bg-emerald-950/90 border border-emerald-500/50 rounded-xl p-4 flex items-center justify-between gap-3 shadow-lg">
+  <div id="toast-banner" class="no-print hidden max-w-5xl mx-auto px-4 mt-4">
+    <div class="bg-emerald-950/90 border border-emerald-400/50 rounded-2xl p-4 flex items-center justify-between gap-3 shadow-xl">
       <div>
         <p id="toast-title" class="text-xs uppercase tracking-wider text-emerald-300 font-bold">Card Received in Ayni</p>
         <p id="toast-msg" class="text-sm text-stone-100 mt-0.5"></p>
       </div>
-      <button onclick="dismissToast()" class="text-xs px-2.5 py-1 rounded bg-emerald-900 text-emerald-200 hover:bg-emerald-800">Close</button>
+      <button onclick="dismissToast()" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-900 text-emerald-200 hover:bg-emerald-800 font-semibold">Close</button>
     </div>
   </div>
 
   <!-- Main View: My Deck -->
-  <main id="view-deck" class="max-w-4xl mx-auto px-4 pt-5 space-y-6">
+  <main id="view-deck" class="max-w-5xl mx-auto px-4 pt-5 space-y-6">
 
     <!-- Ayni Balance Progress -->
-    <section class="bg-stone-900/90 border border-stone-800 rounded-2xl p-4 sm:p-5">
+    <section class="bg-stone-900/80 border border-stone-800 rounded-2xl p-4 sm:p-5 shadow-lg">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
         <div>
-          <h2 class="font-mythic text-sm uppercase tracking-widest text-stone-300">Ayni Reciprocity Status</h2>
+          <h2 class="font-mythic text-sm uppercase tracking-widest text-amber-200/90 font-bold">Ayni Reciprocity Status</h2>
           <p class="text-xs text-stone-400 mt-0.5">Collect at least 1 archetype from each direction by trading QR codes with peers.</p>
         </div>
         <span id="ayni-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-stone-800 text-stone-400 border border-stone-700">
@@ -96,32 +193,32 @@
     <!-- Filter Pills -->
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="flex flex-wrap gap-1.5" id="filter-bar">
-        <button onclick="setFilter('all')" data-filter="all" class="filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-amber-500 text-stone-950">All (20)</button>
-        <button onclick="setFilter('south')" data-filter="south" class="filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-stone-800 text-stone-300">South · Serpent</button>
-        <button onclick="setFilter('west')" data-filter="west" class="filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-stone-800 text-stone-300">West · Puma</button>
-        <button onclick="setFilter('north')" data-filter="north" class="filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-stone-800 text-stone-300">North · Hummingbird</button>
-        <button onclick="setFilter('east')" data-filter="east" class="filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-stone-800 text-stone-300">East · Condor</button>
+        <button onclick="setFilter('all')" data-filter="all" class="filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-amber-400 text-stone-950">All (20)</button>
+        <button onclick="setFilter('south')" data-filter="south" class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-800/90 text-stone-300 border border-stone-700/70">South · Serpent</button>
+        <button onclick="setFilter('west')" data-filter="west" class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-800/90 text-stone-300 border border-stone-700/70">West · Puma</button>
+        <button onclick="setFilter('north')" data-filter="north" class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-800/90 text-stone-300 border border-stone-700/70">North · Hummingbird</button>
+        <button onclick="setFilter('east')" data-filter="east" class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-800/90 text-stone-300 border border-stone-700/70">East · Condor</button>
       </div>
       <button onclick="resetDeck()" class="text-xs text-stone-500 hover:text-rose-400 underline">Reset Deck</button>
     </div>
 
     <!-- Cards Grid -->
-    <div id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
       <!-- Populated by JS -->
     </div>
   </main>
 
   <!-- Host View: Wall Station QRs -->
-  <main id="view-host" class="hidden max-w-4xl mx-auto px-4 pt-6 space-y-6">
+  <main id="view-host" class="hidden max-w-5xl mx-auto px-4 pt-6 space-y-6">
     <div class="no-print bg-stone-900 border border-stone-800 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
         <h2 class="font-mythic text-base text-amber-300 font-bold">Four Wall Stations (Facilitator Setup)</h2>
         <p class="text-xs text-stone-400 mt-1">
-          Place one printed sheet beside each of the 4 wall baskets. Scanning a wall QR draws 1 random card from that direction.
+          Place one printed sheet beside each of the 4 wall baskets. Scanning a wall QR draws 1 random holographic card from that direction.
         </p>
       </div>
       <div class="flex flex-wrap gap-2 shrink-0">
-        <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs font-bold transition">
+        <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-bold transition">
           Print 4 Wall Stations
         </button>
         <button id="bio-setup-btn" onclick="registerBiometric()" class="hidden px-3 py-2 rounded-xl bg-emerald-900/80 hover:bg-emerald-800 text-emerald-200 border border-emerald-700/60 text-xs font-semibold transition">
@@ -158,7 +255,7 @@
           class="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-700 text-sm text-stone-100 placeholder-stone-500 focus:outline-none focus:border-amber-500"
         />
         <p id="auth-error" class="hidden text-xs text-rose-400">Incorrect passcode. Try again.</p>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs font-bold transition">
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-bold transition">
           Unlock with Passcode
         </button>
       </form>
@@ -171,36 +268,75 @@
     </div>
   </div>
 
-  <!-- Modal: Card Detail & Peer Trade QR -->
-  <div id="card-modal" class="no-print hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModal(event)">
-    <div class="bg-stone-900 border border-stone-700 rounded-3xl max-w-md w-full p-6 relative shadow-2xl space-y-4" onclick="event.stopPropagation()">
-      <button onclick="hideModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-stone-800 text-stone-300 hover:bg-stone-700 flex items-center justify-center text-sm font-bold">✕</button>
+  <!-- Modal: Holographic Card Detail & Peer Trade QR -->
+  <div id="card-modal" class="no-print hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto" onclick="closeModal(event)">
+    <div id="modal-holo-wrapper" class="holo-frame max-w-md w-full my-auto" onclick="event.stopPropagation()">
+      <div class="holo-inner p-6 relative space-y-4">
+        <button onclick="hideModal()" class="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-stone-800/90 text-stone-200 hover:bg-stone-700 flex items-center justify-center text-sm font-bold border border-stone-600/50">✕</button>
 
-      <div id="modal-header-badge" class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider"></div>
-      <div>
-        <h3 id="modal-title" class="font-mythic text-2xl font-bold text-stone-100"></h3>
-        <p id="modal-quechua" class="text-xs text-amber-400 font-medium mt-0.5"></p>
-      </div>
+        <div class="flex items-center justify-between pr-8">
+          <div id="modal-header-badge" class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider"></div>
+          <span id="modal-card-num" class="text-xs font-mono text-stone-400"></span>
+        </div>
 
-      <p id="modal-desc" class="text-sm text-stone-300 leading-relaxed"></p>
+        <!-- Holographic Artwork Banner -->
+        <div id="modal-art-box" class="art-window h-32 flex items-center justify-center relative">
+          <div id="modal-svg-art" class="w-20 h-20 drop-shadow-[0_0_16px_rgba(255,255,255,0.45)]"></div>
+        </div>
 
-      <div class="bg-stone-950/80 border border-stone-800 rounded-xl p-3.5">
-        <p class="text-[11px] uppercase tracking-wider text-stone-400 font-bold mb-1">Classroom Somatic Practice</p>
-        <p id="modal-practice" class="text-xs text-stone-200 leading-relaxed"></p>
-      </div>
+        <div>
+          <h3 id="modal-title" class="font-mythic text-2xl font-extrabold text-stone-100 tracking-wide"></h3>
+          <p id="modal-quechua" class="text-xs text-amber-300 font-semibold mt-0.5"></p>
+        </div>
 
-      <!-- Peer-to-Peer Trade QR -->
-      <div class="bg-white text-stone-900 rounded-2xl p-4 flex flex-col items-center text-center">
-        <p class="text-xs font-bold uppercase tracking-wider text-stone-800 mb-2">Offer This Card in Ayni</p>
-        <div id="modal-qrcode" class="p-1 bg-white"></div>
-        <p class="text-[11px] text-stone-600 mt-2">Have a colleague scan your screen with their camera to receive this card, then scan theirs in return.</p>
+        <p id="modal-desc" class="text-sm text-stone-200 leading-relaxed"></p>
+
+        <div class="bg-stone-950/85 border border-stone-700/70 rounded-xl p-3.5">
+          <p class="text-[11px] uppercase tracking-wider text-amber-300/90 font-bold mb-1">Classroom Somatic Practice</p>
+          <p id="modal-practice" class="text-xs text-stone-200 leading-relaxed"></p>
+        </div>
+
+        <!-- Peer-to-Peer Trade QR -->
+        <div class="bg-white text-stone-900 rounded-2xl p-4 flex flex-col items-center text-center shadow-inner">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-stone-800 mb-2">Offer This Card in Ayni</p>
+          <div id="modal-qrcode" class="p-1 bg-white"></div>
+          <p class="text-[11px] text-stone-600 mt-2">Have a colleague scan your screen with their camera to receive this card, then scan theirs in return.</p>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
-    // Change this passcode to whatever you prefer before committing
     const HOST_PASSCODE = 'chakana';
+
+    const ANIMAL_SVGS = {
+      south: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full text-emerald-300">
+        <path d="M25 75 C15 60, 35 45, 55 50 C75 55, 85 38, 70 25 C58 15, 42 22, 48 34 C53 43, 66 36, 62 28" />
+        <circle cx="63" cy="27" r="2.5" fill="currentColor" />
+        <path d="M68 23 L76 19 M68 26 L77 25" stroke-width="2" />
+        <path d="M20 82 Q50 72 80 82" stroke-opacity="0.45" stroke-width="2" />
+      </svg>`,
+      west: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full text-amber-300">
+        <path d="M26 36 L20 20 L36 28 Q50 23 64 28 L80 20 L74 36 Q82 52 72 68 Q60 80 50 82 Q40 80 28 68 Q18 52 26 36 Z" />
+        <path d="M36 46 L43 48 M64 46 L57 48" stroke-width="3.5" />
+        <path d="M45 58 L50 63 L55 58 Z" fill="currentColor" />
+        <path d="M50 63 L50 70 M41 72 Q50 67 59 72" />
+      </svg>`,
+      north: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full text-sky-300">
+        <path d="M52 46 Q30 22 14 28 Q26 44 46 52" />
+        <path d="M56 44 Q42 16 28 16 Q36 34 50 48" stroke-opacity="0.7" />
+        <path d="M46 52 Q54 66 44 82 Q60 72 64 54 Q70 46 66 38 Q58 36 52 46 Z" />
+        <path d="M66 41 L88 35" stroke-width="2.8" />
+        <circle cx="61" cy="42" r="2" fill="currentColor" />
+      </svg>`,
+      east: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full text-rose-300">
+        <path d="M50 38 C36 24, 16 26, 10 38 C22 42, 34 46, 44 54" />
+        <path d="M50 38 C64 24, 84 26, 90 38 C78 42, 66 46, 56 54" />
+        <path d="M44 54 L50 78 L56 54" />
+        <path d="M46 34 Q50 24 54 34 L50 42 Z" fill="currentColor" />
+        <path d="M18 46 Q30 48 40 56 M82 46 Q70 48 60 56" stroke-opacity="0.6" />
+      </svg>`
+    };
 
     const DIRECTIONS = {
       south: {
@@ -208,9 +344,9 @@
         name: 'South · Sachamama',
         animal: 'Serpent',
         element: 'Earth & Shedding',
-        color: 'emerald',
-        badgeClass: 'bg-emerald-950 text-emerald-300 border border-emerald-700/60',
-        accentBorder: 'border-emerald-600/50',
+        holoClass: 'holo-south',
+        artBg: 'bg-gradient-to-br from-emerald-950 via-teal-900/80 to-stone-950',
+        badgeClass: 'bg-emerald-950/90 text-emerald-300 border border-emerald-500/50',
         prompt: 'Shedding stress, grounding in the body, and releasing past tension.'
       },
       west: {
@@ -218,9 +354,9 @@
         name: 'West · Otorongo',
         animal: 'Puma / Jaguar',
         element: 'Water & Courage',
-        color: 'amber',
-        badgeClass: 'bg-amber-950 text-amber-300 border border-amber-700/60',
-        accentBorder: 'border-amber-600/50',
+        holoClass: 'holo-west',
+        artBg: 'bg-gradient-to-br from-amber-950 via-orange-900/70 to-stone-950',
+        badgeClass: 'bg-amber-950/90 text-amber-300 border border-amber-500/50',
         prompt: 'Stepping beyond fear, calm presence, and holding steady boundaries.'
       },
       north: {
@@ -228,9 +364,9 @@
         name: "North · Siwar Q'enti",
         animal: 'Hummingbird',
         element: 'Air & Joy',
-        color: 'sky',
-        badgeClass: 'bg-sky-950 text-sky-300 border border-sky-700/60',
-        accentBorder: 'border-sky-600/50',
+        holoClass: 'holo-north',
+        artBg: 'bg-gradient-to-br from-sky-950 via-indigo-900/70 to-stone-950',
+        badgeClass: 'bg-sky-950/90 text-sky-300 border border-sky-500/50',
         prompt: 'Resilience, lightness, clarity of mind, and finding joy in the journey.'
       },
       east: {
@@ -238,41 +374,41 @@
         name: 'East · Kuntur',
         animal: 'Condor / Eagle',
         element: 'Fire & Vision',
-        color: 'rose',
-        badgeClass: 'bg-rose-950 text-rose-300 border border-rose-700/60',
-        accentBorder: 'border-rose-600/50',
+        holoClass: 'holo-east',
+        artBg: 'bg-gradient-to-br from-rose-950 via-purple-900/70 to-stone-950',
+        badgeClass: 'bg-rose-950/90 text-rose-300 border border-rose-500/50',
         prompt: 'High-altitude perspective, freedom, and seeing the whole system clearly.'
       }
     };
 
     const CARDS = [
       // SOUTH - SERPENT (5)
-      { id: 's1', dir: 'south', title: 'Shedding the Past', quechua: 'Sachamama · Renewal', desc: 'Like the serpent sheds its skin all at once, release accumulated tension from earlier classes before entering a new room.', practice: 'Drop your shoulders away from your ears and take 3 slow exhales longer than your inhales.' },
-      { id: 's2', dir: 'south', title: 'Grounded Presence', quechua: 'Allpa · Earth Anchor', desc: 'Stability starts from the ground up. When a classroom feels chaotic, your physical stillness becomes the anchor.', practice: 'Plant both feet flat on the floor and notice 3 points of physical contact before speaking.' },
-      { id: 's3', dir: 'south', title: 'Somatic Listening', quechua: 'Ukhupacha · Body Wisdom', desc: 'Your nervous system registers stress before your thoughts do. Listening early prevents mid-semester burnout.', practice: 'Scan jaw, neck, and hands for hidden tightness; soften them for 15 seconds.' },
-      { id: 's4', dir: 'south', title: 'Non-Judgment', quechua: 'Ch’uya · Clear Perception', desc: 'Observe student behavior as information rather than personal opposition—seeing what is happening without reactive heat.', practice: 'Pause 3 seconds after a challenging student comment before choosing your response.' },
-      { id: 's5', dir: 'south', title: 'Earth Rhythm', quechua: 'Pachamama · Sustainable Pace', desc: 'Nothing in nature blooms year-round without rest. Honor natural cycles of high focus and deliberate recovery.', practice: 'Build a 60-second quiet transition pause between heavy cognitive blocks.' },
+      { id: 's1', num: '01/20', dir: 'south', title: 'Shedding the Past', quechua: 'Sachamama · Renewal', desc: 'Like the serpent sheds its skin all at once, release accumulated tension from earlier classes before entering a new room.', practice: 'Drop your shoulders away from your ears and take 3 slow exhales longer than your inhales.' },
+      { id: 's2', num: '02/20', dir: 'south', title: 'Grounded Presence', quechua: 'Allpa · Earth Anchor', desc: 'Stability starts from the ground up. When a classroom feels chaotic, your physical stillness becomes the anchor.', practice: 'Plant both feet flat on the floor and notice 3 points of physical contact before speaking.' },
+      { id: 's3', num: '03/20', dir: 'south', title: 'Somatic Listening', quechua: 'Ukhupacha · Body Wisdom', desc: 'Your nervous system registers stress before your thoughts do. Listening early prevents mid-semester burnout.', practice: 'Scan jaw, neck, and hands for hidden tightness; soften them for 15 seconds.' },
+      { id: 's4', num: '04/20', dir: 'south', title: 'Non-Judgment', quechua: 'Ch’uya · Clear Perception', desc: 'Observe student behavior as information rather than personal opposition—seeing what is happening without reactive heat.', practice: 'Pause 3 seconds after a challenging student comment before choosing your response.' },
+      { id: 's5', num: '05/20', dir: 'south', title: 'Earth Rhythm', quechua: 'Pachamama · Sustainable Pace', desc: 'Nothing in nature blooms year-round without rest. Honor natural cycles of high focus and deliberate recovery.', practice: 'Build a 60-second quiet transition pause between heavy cognitive blocks.' },
 
       // WEST - PUMA (5)
-      { id: 'w1', dir: 'west', title: 'Calm Courage', quechua: 'Otorongo · Fearless Heart', desc: 'True strength is quiet and unhurried. You do not need to match a stressed student’s urgency to guide them.', practice: 'Lower your vocal pace and volume by 20% during tense classroom moments.' },
-      { id: 'w2', dir: 'west', title: 'Sacred Stillness', quechua: 'Ch’in · Holding Space', desc: 'Holding space means resisting the urge to immediately fix every discomfort, allowing students to find their own footing.', practice: 'Practice 30 seconds of comfortable silence after asking a deep reflection question.' },
-      { id: 'w3', dir: 'west', title: 'Heart Integrity', quechua: 'Munay · Unconditional Presence', desc: 'Lead with steady warmth and clear expectations—where psychological safety and accountability coexist.', practice: 'Greet students at the door with unhurried eye contact and a calm breath.' },
-      { id: 'w4', dir: 'west', title: 'Beyond Fear', quechua: 'Amaru · Emotional Mastery', desc: 'High-stakes exams trigger fight-or-flight. Naming the stress response turns panic into manageable focus.', practice: 'Invite students to place one hand on their chest and take 3 steady breaths before a test.' },
-      { id: 'w5', dir: 'west', title: 'Boundary Clarity', quechua: 'Saywa · Healthy Limits', desc: 'Protecting your own energy allows you to show up genuinely for others without depletion or resentment.', practice: 'Choose one end-of-day boundary to close your workday cleanly.' },
+      { id: 'w1', num: '06/20', dir: 'west', title: 'Calm Courage', quechua: 'Otorongo · Fearless Heart', desc: 'True strength is quiet and unhurried. You do not need to match a stressed student’s urgency to guide them.', practice: 'Lower your vocal pace and volume by 20% during tense classroom moments.' },
+      { id: 'w2', num: '07/20', dir: 'west', title: 'Sacred Stillness', quechua: 'Ch’in · Holding Space', desc: 'Holding space means resisting the urge to immediately fix every discomfort, allowing students to find their own footing.', practice: 'Practice 30 seconds of comfortable silence after asking a deep reflection question.' },
+      { id: 'w3', num: '08/20', dir: 'west', title: 'Heart Integrity', quechua: 'Munay · Unconditional Presence', desc: 'Lead with steady warmth and clear expectations—where psychological safety and accountability coexist.', practice: 'Greet students at the door with unhurried eye contact and a calm breath.' },
+      { id: 'w4', num: '09/20', dir: 'west', title: 'Beyond Fear', quechua: 'Amaru · Emotional Mastery', desc: 'High-stakes exams trigger fight-or-flight. Naming the stress response turns panic into manageable focus.', practice: 'Invite students to place one hand on their chest and take 3 steady breaths before a test.' },
+      { id: 'w5', num: '10/20', dir: 'west', title: 'Boundary Clarity', quechua: 'Saywa · Healthy Limits', desc: 'Protecting your own energy allows you to show up genuinely for others without depletion or resentment.', practice: 'Choose one end-of-day boundary to close your workday cleanly.' },
 
       // NORTH - HUMMINGBIRD (5)
-      { id: 'n1', dir: 'north', title: 'Nectar of Joy', quechua: "Siwar Q'enti · Sweet Focus", desc: 'Even on an epic migration, the hummingbird stops for nectar. Small moments of curiosity and humor refuel learning.', practice: 'Open advisory with one prompt: "What gave you energy in the last 24 hours?"' },
-      { id: 'n2', dir: 'north', title: 'Epic Resilience', quechua: 'Kallpa · Stamina', desc: 'Small wings cross vast distances through rhythm and persistence rather than brute force.', practice: 'Break an overwhelming grading or planning task into one focused 15-minute sprint.' },
-      { id: 'n3', dir: 'north', title: 'Lightness of Being', quechua: 'Sami · Refined Energy', desc: 'Release heavy, ruminating thoughts (*hucha*) so your attention stays agile and responsive in the present moment.', practice: 'Step outside or look at greenery for 60 seconds between back-to-back lessons.' },
-      { id: 'n4', dir: 'north', title: 'Lineage & Mentorship', quechua: 'Yachay · Shared Wisdom', desc: 'Every classroom carries the mentors and experiences that shaped us. Learning thrives when wisdom flows both ways.', practice: 'Ask students what strategy helped them learn best this week.' },
-      { id: 'n5', dir: 'north', title: 'Hovering Presence', quechua: 'Kunan · Right Now', desc: 'The hummingbird can hover completely still mid-air. Anchoring in the present stops anxiety about next week’s deadlines.', practice: 'Name 3 textures you can feel and 2 sounds you can hear right now.' },
+      { id: 'n1', num: '11/20', dir: 'north', title: 'Nectar of Joy', quechua: "Siwar Q'enti · Sweet Focus", desc: 'Even on an epic migration, the hummingbird stops for nectar. Small moments of curiosity and humor refuel learning.', practice: 'Open advisory with one prompt: "What gave you energy in the last 24 hours?"' },
+      { id: 'n2', num: '12/20', dir: 'north', title: 'Epic Resilience', quechua: 'Kallpa · Stamina', desc: 'Small wings cross vast distances through rhythm and persistence rather than brute force.', practice: 'Break an overwhelming grading or planning task into one focused 15-minute sprint.' },
+      { id: 'n3', num: '13/20', dir: 'north', title: 'Lightness of Being', quechua: 'Sami · Refined Energy', desc: 'Release heavy, ruminating thoughts (*hucha*) so your attention stays agile and responsive in the present moment.', practice: 'Step outside or look at greenery for 60 seconds between back-to-back lessons.' },
+      { id: 'n4', num: '14/20', dir: 'north', title: 'Lineage & Mentorship', quechua: 'Yachay · Shared Wisdom', desc: 'Every classroom carries the mentors and experiences that shaped us. Learning thrives when wisdom flows both ways.', practice: 'Ask students what strategy helped them learn best this week.' },
+      { id: 'n5', num: '15/20', dir: 'north', title: 'Hovering Presence', quechua: 'Kunan · Right Now', desc: 'The hummingbird can hover completely still mid-air. Anchoring in the present stops anxiety about next week’s deadlines.', practice: 'Name 3 textures you can feel and 2 sounds you can hear right now.' },
 
       // EAST - CONDOR (5)
-      { id: 'e1', dir: 'east', title: 'High-Altitude Vision', quechua: 'Kuntur · Big Picture', desc: 'Rising above daily friction reveals the whole valley. Zooming out restores perspective when small details feel overwhelming.', practice: 'Ask yourself: "Will this small friction matter two weeks from now?"' },
-      { id: 'e2', dir: 'east', title: 'Inner Freedom', quechua: 'Qispikay · Unburdened Mind', desc: 'Thermal currents lift the condor effortlessly. Aligning lessons with core purpose reduces friction for both teacher and student.', practice: 'Cut one low-value task this week to protect space for meaningful inquiry.' },
-      { id: 'e3', dir: 'east', title: 'Systems Perspective', quechua: 'Ayni · Interdependence', desc: 'Every classroom is an ecosystem. A small shift in tone, seating, or pacing ripples across the entire group.', practice: 'Observe one positive feedback loop already working well in your class.' },
-      { id: 'e4', dir: 'east', title: 'Clear Horizon', quechua: 'Inti · Dawn Clarity', desc: 'Each new class period is a clean sunrise—an opportunity to reset the emotional climate of the room.', practice: 'Take one intentional breath at the classroom threshold before starting a new period.' },
-      { id: 'e5', dir: 'east', title: 'Wing-to-Wing Support', quechua: 'Yanantin · Co-Regulation', desc: 'Condors ride thermals together. Peer support among educators turns individual stress into shared resilience.', practice: 'Check in with one colleague today simply to listen without offering unsolicited advice.' }
+      { id: 'e1', num: '16/20', dir: 'east', title: 'High-Altitude Vision', quechua: 'Kuntur · Big Picture', desc: 'Rising above daily friction reveals the whole valley. Zooming out restores perspective when small details feel overwhelming.', practice: 'Ask yourself: "Will this small friction matter two weeks from now?"' },
+      { id: 'e2', num: '17/20', dir: 'east', title: 'Inner Freedom', quechua: 'Qispikay · Unburdened Mind', desc: 'Thermal currents lift the condor effortlessly. Aligning lessons with core purpose reduces friction for both teacher and student.', practice: 'Cut one low-value task this week to protect space for meaningful inquiry.' },
+      { id: 'e3', num: '18/20', dir: 'east', title: 'Systems Perspective', quechua: 'Ayni · Interdependence', desc: 'Every classroom is an ecosystem. A small shift in tone, seating, or pacing ripples across the entire group.', practice: 'Observe one positive feedback loop already working well in your class.' },
+      { id: 'e4', num: '19/20', dir: 'east', title: 'Clear Horizon', quechua: 'Inti · Dawn Clarity', desc: 'Each new class period is a clean sunrise—an opportunity to reset the emotional climate of the room.', practice: 'Take one intentional breath at the classroom threshold before starting a new period.' },
+      { id: 'e5', num: '20/20', dir: 'east', title: 'Wing-to-Wing Support', quechua: 'Yanantin · Co-Regulation', desc: 'Condors ride thermals together. Peer support among educators turns individual stress into shared resilience.', practice: 'Check in with one colleague today simply to listen without offering unsolicited advice.' }
     ];
 
     const STORAGE_KEY = 'ayni_collected_cards_v1';
@@ -500,7 +636,7 @@
         if (ownedCount > 0) balancedCount++;
 
         const el = document.createElement('div');
-        el.className = `rounded-xl p-3 border ${ownedCount > 0 ? dir.badgeClass : 'bg-stone-950/60 border-stone-800 text-stone-500'}`;
+        el.className = `rounded-xl p-3 border transition ${ownedCount > 0 ? dir.badgeClass : 'bg-stone-950/60 border-stone-800 text-stone-500'}`;
         el.innerHTML = `
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold">${dir.animal}</span>
@@ -513,7 +649,7 @@
 
       const badge = document.getElementById('ayni-badge');
       if (balancedCount === 4) {
-        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/50';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/60 shadow-sm shadow-emerald-500/20';
         badge.textContent = '✦ Ayni Balance Achieved (4/4)';
       } else {
         badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-stone-800 text-stone-400 border border-stone-700';
@@ -535,35 +671,50 @@
 
         const el = document.createElement('div');
         if (unlocked) {
-          el.className = `holo-card rounded-2xl p-4 border ${dir.accentBorder} cursor-pointer hover:scale-[1.01] transition flex flex-col justify-between gap-3`;
+          el.className = `holo-frame ${dir.holoClass} cursor-pointer`;
           el.onclick = () => openCardModal(card.id);
           el.innerHTML = `
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-2">
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${dir.badgeClass}">${dir.name}</span>
-                <span class="text-[10px] font-bold text-amber-300">TAP TO TRADE QR</span>
+            <div class="holo-inner p-4 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${dir.badgeClass}">${dir.name}</span>
+                  <span class="text-[10px] font-mono text-stone-400">${card.num}</span>
+                </div>
+
+                <!-- Holographic Emblem Window -->
+                <div class="art-window ${dir.artBg} h-28 mb-3 flex items-center justify-center">
+                  <div class="w-16 h-16 drop-shadow-[0_0_12px_rgba(255,255,255,0.35)]">
+                    ${ANIMAL_SVGS[card.dir]}
+                  </div>
+                  <span class="absolute bottom-2 right-2.5 text-[9px] uppercase tracking-widest text-white/60 font-semibold">${dir.element}</span>
+                </div>
+
+                <h3 class="font-mythic text-base font-extrabold text-stone-100 tracking-wide">${card.title}</h3>
+                <p class="text-[11px] text-amber-300 font-semibold mt-0.5">${card.quechua}</p>
+                <p class="text-xs text-stone-300 mt-2 line-clamp-3 leading-relaxed">${card.desc}</p>
               </div>
-              <h3 class="font-mythic text-base font-bold text-stone-100">${card.title}</h3>
-              <p class="text-[11px] text-amber-400/90 font-medium">${card.quechua}</p>
-              <p class="text-xs text-stone-300 mt-2 line-clamp-3 leading-relaxed">${card.desc}</p>
-            </div>
-            <div class="pt-2 border-t border-stone-800/80 flex items-center justify-between text-[11px] text-stone-400">
-              <span>${dir.animal} Archetype</span>
-              <span class="text-stone-200 font-semibold">Show QR →</span>
+
+              <div class="pt-2.5 border-t border-white/10 flex items-center justify-between text-[11px]">
+                <span class="text-amber-300/90 font-bold tracking-wide">✦ HOLOGRAPHIC</span>
+                <span class="text-stone-100 font-semibold">Trade QR →</span>
+              </div>
             </div>
           `;
         } else {
-          el.className = 'rounded-2xl p-4 border border-stone-800/80 bg-stone-900/40 flex flex-col justify-between gap-3 opacity-60';
+          el.className = 'rounded-2xl p-4 border border-stone-800/90 bg-stone-900/40 flex flex-col justify-between gap-3 opacity-55';
           el.innerHTML = `
             <div>
-              <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center justify-between gap-2 mb-2.5">
                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-stone-800 text-stone-400">${dir.name}</span>
-                <span class="text-[10px] text-stone-500">LOCKED</span>
+                <span class="text-[10px] font-mono text-stone-500">${card.num}</span>
+              </div>
+              <div class="rounded-xl h-28 mb-3 bg-stone-950/80 border border-stone-800/80 flex items-center justify-center">
+                <span class="font-mythic text-2xl text-stone-700">?</span>
               </div>
               <h3 class="font-mythic text-base font-bold text-stone-500">${card.title}</h3>
               <p class="text-xs text-stone-500 mt-2">Scan the ${dir.animal} wall basket or trade with a colleague holding this card to unlock.</p>
             </div>
-            <div class="pt-2 border-t border-stone-800/50 text-[11px] text-stone-600">
+            <div class="pt-2.5 border-t border-stone-800/60 text-[11px] text-stone-600">
               Awaiting Ayni Exchange
             </div>
           `;
@@ -619,9 +770,18 @@
       if (!card) return;
       const dir = DIRECTIONS[card.dir];
 
+      const wrapper = document.getElementById('modal-holo-wrapper');
+      wrapper.className = `holo-frame ${dir.holoClass} max-w-md w-full my-auto`;
+
       const badge = document.getElementById('modal-header-badge');
       badge.className = `inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${dir.badgeClass}`;
       badge.textContent = dir.name;
+
+      document.getElementById('modal-card-num').textContent = card.num;
+
+      const artBox = document.getElementById('modal-art-box');
+      artBox.className = `art-window ${dir.artBg} h-32 flex items-center justify-center relative`;
+      document.getElementById('modal-svg-art').innerHTML = ANIMAL_SVGS[card.dir];
 
       document.getElementById('modal-title').textContent = card.title;
       document.getElementById('modal-quechua').textContent = card.quechua;
@@ -657,9 +817,9 @@
       activeFilter = filter;
       document.querySelectorAll('.filter-btn').forEach(btn => {
         if (btn.dataset.filter === filter) {
-          btn.className = 'filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-amber-500 text-stone-950';
+          btn.className = 'filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-amber-400 text-stone-950';
         } else {
-          btn.className = 'filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-stone-800 text-stone-300';
+          btn.className = 'filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-800/90 text-stone-300 border border-stone-700/70';
         }
       });
       renderCards();
@@ -674,13 +834,13 @@
       if (tab === 'deck') {
         deckView.classList.remove('hidden');
         hostView.classList.add('hidden');
-        deckBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-600 text-stone-950 transition';
-        hostBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-800 text-stone-300 hover:bg-stone-700 transition';
+        deckBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-400 to-amber-500 text-stone-950 shadow-md shadow-amber-500/20 transition';
+        hostBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-stone-800 text-stone-300 hover:bg-stone-700 border border-stone-700 transition';
       } else if (isHost) {
         deckView.classList.add('hidden');
         hostView.classList.remove('hidden');
-        hostBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-600 text-stone-950 transition';
-        deckBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-800 text-stone-300 hover:bg-stone-700 transition';
+        hostBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-400 to-amber-500 text-stone-950 shadow-md shadow-amber-500/20 transition';
+        deckBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-stone-800 text-stone-300 hover:bg-stone-700 border border-stone-700 transition';
         renderWallStations();
       }
     }
